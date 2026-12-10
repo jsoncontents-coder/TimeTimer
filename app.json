@@ -27,7 +27,13 @@
     },
     "plugins": [
       "expo-notifications",
-      "@react-native-google-signin/google-signin"
-    ]
+      "@react-native-google-signin/google-signin",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f0c3f0de-9b7b-4923-bcb7-1dc2db00d838"
+      }
+    }
   }
 }
