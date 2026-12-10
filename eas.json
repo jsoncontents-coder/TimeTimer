@@ -26,7 +26,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_POLAR_BACKEND_URL": "https://your-real-backend-url"
+        "EXPO_PUBLIC_POLAR_BACKEND_URL": "https://timetimer-payments.onrender.com"
       }
     }
   }
