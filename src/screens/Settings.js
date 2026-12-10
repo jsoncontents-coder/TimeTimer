@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Header, G } from '../ui';
+import { testReminder } from '../alarms';
+import { askOne, readStatus } from '../PermissionGate';
+import { streakOf, ymd } from '../data';
+
+const INK = '#1C2421';
+const MUTED = '#7A8580';
+const WCOLORS = [['green', 'Green', '#00C16E'], ['blue', 'Blue', '#3B82F6'], ['purple', 'Purple', '#9C6ADE'], ['red', 'Red', '#E5617A'], ['dark', 'Dark', '#2B3A34']];
+const STYLE_OPTS = [['alarm', 'Full-screen reminder', 'Opens over everything, with snooze'], ['notification', 'Normal notification', 'A banner in your notifications']];
+
+const PICKS = {
+  lead: { title: 'Ring before an activity', opts: [[0, 'At start'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before']], get: (s) => s.lead ?? 10, set: (v) => ({ lead: v }) },
+  snooze: { title: 'Snooze length', opts: [[5, '5 minutes'], [10, '10 minutes'], [15, '15 minutes']], get: (s) => s.snooze ?? 5, set: (v) => ({ snooze: v }) },
+  mode: { title: 'Alarm type', opts: [['both', 'Sound and vibration'], ['sound', 'Sound only'], ['vibrate', 'Vibration only']], get: (s) => s.alarmMode ?? 'both', set: (v) => ({ alarmMode: v }) },
+  cstyle: { title: 'Activity reminder style', opts: STYLE_OPTS, get: (s) => s.classStyle ?? 'alarm', set: (v) => ({ classStyle: v }) },
+  tstyle: { title: 'Task reminder style', opts: STYLE_OPTS, get: (s) => s.taskStyle ?? 'alarm', set: (v) => ({ taskStyle: v }) },
+  time: { title: 'Time format', opts: [['auto', 'Automatic', 'Follows your phone'], ['12', '12-hour'], ['24', '24-hour']], get: (s) => s.timeMode ?? 'auto', set: (v) => ({ timeMode: v }) },
+  wshows: { title: 'Widget shows', opts: [['task', 'Next task'], ['activity', 'Next activity'], ['both', 'Whichever comes first']], get: (s) => s.widgetContent ?? 'task', set: (v) => ({ widgetContent: v }) },
+};
+const labelOf = (key, s) => {
+  const p = PICKS[key];
+  const o = p.opts.find((x) => x[0] === p.get(s));
+  return o ? o[1] : '';
+};
+
+const Head = ({ t }) => <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED, marginTop: 24, marginBottom: 8, marginLeft: 4 }}>{t}</Text>;
+const Card = ({ children }) => <View style={{ backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#E8ECEA', overflow: 'hidden' }}>{children}</View>;
+const Sep = () => <View style={{ height: 1, backgroundColor: '#EEF1EF', marginLeft: 66 }} />;
+const Tile = ({ icon, color }) => (
+  <View style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color + '1F' }}>
+    <Ionicons name={icon} size={20} color={color} />
+  </View>
+);
+const NavRow = ({ icon, color, title, value, onPress }) => (
+  <Pressable onPress={onPress} android_ripple={{ color: '#E6F9F0' }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
+    <Tile icon={icon} color={color} />
+    <View style={{ flex: 1, paddingVertical: 12 }}>
+      <Text style={{ fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
+      {!!value && <Text numberOfLines={1} style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{value}</Text>}
+    </View>
+    <Ionicons name="chevron-forward" size={18} color="#B5BDB9" />
+  </Pressable>
+);
+const SwitchRow = ({ icon, color, title, sub, value, onChange }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
+    <Tile icon={icon} color={color} />
+    <View style={{ flex: 1, paddingVertical: 10 }}>
+      <Text style={{ fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
+      {!!sub && <Text style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{sub}</Text>}
+    </View>
+    <Switch value={value} onValueChange={onChange} trackColor={{ false: '#D5DAD8', true: G }} thumbColor="#fff" />
+  </View>
+);
+const InfoRow = ({ icon, color, title, value }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
+    <Tile icon={icon} color={color} />
+    <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
+    <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{value}</Text>
+  </View>
+);
+const PermRow = ({ icon, title, ok, onPress }) => (
+  <Pressable onPress={onPress} android_ripple={{ color: '#E6F9F0' }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
+    <Tile icon={icon} color="#3B82F6" />
+    <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
+    <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, backgroundColor: ok ? '#E6F9F0' : '#FFF1E0' }}>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: ok ? '#0B7A55' : '#B35A00' }}>{ok ? 'Allowed' : 'Allow'}</Text>
+    </View>
+  </Pressable>
+);
+const OptRow = ({ label, sub, selected, onPress }) => (
+  <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: 14 }}>
+    <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: selected ? G : '#C9D0CC', alignItems: 'center', justifyContent: 'center' }}>
+      {selected && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: G }} />}
+    </View>
+    <View style={{ flex: 1 }}>
+      <Text style={{ fontSize: 16, color: INK, fontWeight: selected ? '700' : '500' }}>{label}</Text>
+      {!!sub && <Text style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{sub}</Text>}
+    </View>
+  </Pressable>
+);
+
+export default function Settings({ st, update }) {
+  const [sheet, setSheet] = useState(null);
+  const [perm, setPerm] = useState({ notif: true, exact: true, fullScreen: true, battery: true });
+  const refresh = useCallback(() => { readStatus().then(setPerm).catch(() => {}); }, []);
+  useEffect(() => {
+    refresh();
+    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') refresh(); });
+    return () => sub.remove();
+  }, [refresh]);
+  const on = st.remind !== false;
+  const streak = streakOf(st, ymd(new Date()));
+  const pick = (key, icon, color) => <NavRow icon={icon} color={color} title={PICKS[key].title} value={labelOf(key, st)} onPress={() => setSheet(key)} />;
+  const wcolor = WCOLORS.find((c) => c[0] === (st.widgetTheme ?? 'green')) || WCOLORS[0];
+  const P = sheet && PICKS[sheet];
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
+      <Header title="Settings" />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        <View style={{ backgroundColor: G, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={on ? 'notifications' : 'notifications-off'} size={26} color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{st.learnMode ? 'Reminders are paused' : on ? 'Reminders are on' : 'Reminders are off'}</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.88)', fontSize: 13, marginTop: 2 }}>{st.learnMode ? 'Learning mode is on. You remind the app.' : on ? 'Ringing: ' + labelOf('lead', st).toLowerCase() : 'You will not be alerted'}</Text>
+          </View>
+          <Switch value={on} onValueChange={(v) => update({ remind: v })} trackColor={{ false: 'rgba(255,255,255,0.35)', true: 'rgba(0,0,0,0.28)' }} thumbColor="#fff" />
+        </View>
+
+        <Head t="REMINDERS" />
+        <Card>
+          {pick('lead', 'alarm-outline', '#00C16E')}<Sep />
+          {pick('snooze', 'moon-outline', '#9C6ADE')}<Sep />
+          {pick('mode', 'volume-high-outline', '#F0A030')}<Sep />
+          {pick('cstyle', 'calendar-outline', '#3B82F6')}<Sep />
+          {pick('tstyle', 'checkbox-outline', '#E5617A')}<Sep />
+          <SwitchRow icon="timer-outline" color="#00C16E" title="Notify when a time is over" sub="A banner when an activity or task ends" value={st.notifyEnd !== false} onChange={(v) => update({ notifyEnd: v })} />
+        </Card>
+
+        <Head t="LEARNING" />
+        <Card>
+          <SwitchRow icon="school-outline" color="#9C6ADE" title="Learning mode" sub="No start reminders. You check in with the app. Coaching, marks and encouragement." value={!!st.learnMode} onChange={(v) => update({ learnMode: v })} />
+          {!!st.learnMode && (
+            <>
+              <Sep />
+              <InfoRow icon="flame-outline" color="#F0A030" title="Current streak" value={streak + (streak === 1 ? ' day' : ' days')} />
+            </>
+          )}
+        </Card>
+
+        <Head t="DISPLAY" />
+        <Card>
+          {pick('time', 'time-outline', '#3B82F6')}<Sep />
+          <SwitchRow icon="list-outline" color="#00C16E" title="Show next task" sub="On the Today tab and the widget" value={st.showNextTask !== false} onChange={(v) => update({ showNextTask: v })} />
+        </Card>
+
+        <Head t="HOME SCREEN WIDGET" />
+        <Card>
+          <NavRow icon="color-palette-outline" color={wcolor[2]} title="Widget color" value={wcolor[1]} onPress={() => setSheet('wcolor')} /><Sep />
+          {pick('wshows', 'apps-outline', '#9C6ADE')}
+        </Card>
+
+        <Head t="PERMISSIONS" />
+        <Card>
+          <PermRow icon="notifications-outline" title="Notifications" ok={perm.notif} onPress={() => askOne('notif')} /><Sep />
+          <PermRow icon="alarm-outline" title="Alarms and reminders" ok={perm.exact} onPress={() => askOne('exact')} /><Sep />
+          <PermRow icon="phone-portrait-outline" title="Full-screen reminders" ok={perm.fullScreen} onPress={() => askOne('fullScreen')} /><Sep />
+          <PermRow icon="battery-charging-outline" title="Battery" ok={perm.battery} onPress={() => askOne('battery')} />
+        </Card>
+
+        <Pressable onPress={async () => { await testReminder(st.alarmMode ?? 'both'); }} style={{ marginTop: 24, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+          <Ionicons name="flash-outline" size={20} color={G} />
+          <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
+        </Pressable>
+        <Text style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }}>TimeTimer by Hyspa</Text>
+      </ScrollView>
+
+      <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={() => setSheet(null)}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 24 }}>
+            <View style={{ alignItems: 'center', paddingTop: 10 }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DDD' }} /></View>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: INK, padding: 20, paddingBottom: 8 }}>{sheet === 'wcolor' ? 'Widget color' : P ? P.title : ''}</Text>
+            <ScrollView style={{ maxHeight: 420 }}>
+              {sheet === 'wcolor' ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 20 }}>
+                  {WCOLORS.map(([k, name, c]) => {
+                    const sel = k === (st.widgetTheme ?? 'green');
+                    return (
+                      <Pressable key={k} onPress={() => { update({ widgetTheme: k }); setSheet(null); }} accessibilityLabel={name}
+                        style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: sel ? INK : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}>
+                          {sel && <Ionicons name="checkmark" size={22} color="#fff" />}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : P ? P.opts.map(([k, label, sub]) => (
+                <OptRow key={String(k)} label={label} sub={sub} selected={P.get(st) === k} onPress={() => { update(P.set(k)); setSheet(null); }} />
+              )) : null}
+            </ScrollView>
+            <Pressable onPress={() => setSheet(null)} style={{ margin: 16, marginBottom: 0, padding: 14, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Done</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}

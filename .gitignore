@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.log
+credentials.json
+*.jks
+*.keystore
+privacy.html
+.env
+*firebase-adminsdk*.json
