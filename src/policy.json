@@ -1,9 +1,8 @@
 {
   "developer": "Hyspa",
-  "contact": "REPLACE_WITH_YOUR_EMAIL",
-  "date": "December 7, 2026",
+  "contact": "timetimer.app@gmail.com",
   "sections": [
-    { "h": "Who we are", "p": ["TimeTimer is a time-management app made by {dev} (we, us). This policy explains what the app does with information. Our approach is simple: your plans stay on your phone unless you choose to share them."] },
+    { "h": "Who we are", "p": ["TimeTimer is a time-management app made by {dev}. This policy explains what the app does with information. Our approach is simple: your plans stay on your phone unless you choose to share them."] },
     { "h": "Summary", "b": ["You can use TimeTimer without an account.", "Your plans stay on your phone unless you choose to share a timetable.", "No ads, no tracking and we never sell your information.", "If you create an account, we keep your email, your name and any timetable you share. You can delete your account inside the app at any time."] },
     { "h": "What is stored on your phone", "p": ["TimeTimer saves what you enter so the app can work: activities, tasks, steps, reminder and display settings, learning progress (check-ins, marks and streaks), and your frequently used items. Some of it is shown in the home screen widget if you add one. This information is stored on your device. We do not receive it unless you share a timetable as described below."] },
     { "h": "Accounts (optional)", "p": ["Creating an account is optional. You only need one to share a timetable or to subscribe to TimeTimer Plus. You can sign in with Google or with an email address and password. Sign-in is provided by Google Firebase Authentication. If you use Google, we receive your name and email address from Google. If you use email, we store your email address and a protected form of your password that we cannot read."] },

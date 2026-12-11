@@ -1,3 +1,4 @@
+import './src/showCrash';
 import { registerRootComponent } from 'expo';
 
 import App from './App';
