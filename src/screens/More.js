@@ -1,40 +1,30 @@
 import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, Share, Modal, TextInput } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, Share, Modal, TextInput, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, G } from '../ui';
-import { ymd, findClash, favorites } from '../data';
-import { fmt12 } from '../timefmt';
 import { HelpCards } from './Help';
 import Lessons from '../Lessons';
 import PrivacyRow from '../Privacy';
 import AccountRows from '../AccountRows';
 import Templates from './Templates';
+import Page from './Page';
+import policy from '../policy.json';
+import { useAuth } from '../auth';
+import { askUpgrade, Crown } from '../plus';
+import { cloudSave, cloudLoad, CLOUD_KEYS } from '../cloud';
+import { exportPdf } from '../exportPdf';
 
 const KEYS = ['title', 'hideStrip', 'classes', 'tasks', 'lead', 'remind', 'snooze', 'alarmMode', 'timeMode', 'notifyEnd', 'showNextTask', 'classStyle', 'taskStyle', 'widgetTheme', 'widgetContent', 'habits', 'ticks', 'learnMode', 'doneAct', 'plan', 'lessons', 'learnIntro', 'cheer'];
-const COL = { Work: '#5B7CFA', Meal: '#F0A030', Exercise: G, Personal: '#9C6ADE', Rest: '#3BA6C9', Family: '#E5617A', Errand: '#E5617A' };
-const TEMPLATES = [
-  ['Workday', 'Morning, work, lunch, exercise, evening', [
-    ['Morning routine', 'Personal', '06:00', '07:00', 'weekdays'], ['Work', 'Work', '08:00', '12:00', 'weekdays'],
-    ['Lunch', 'Meal', '12:00', '13:00', 'weekdays'], ['Work', 'Work', '13:00', '17:00', 'weekdays'],
-    ['Exercise', 'Exercise', '18:00', '19:00', 'weekdays'], ['Dinner', 'Meal', '19:30', '20:30', 'daily'], ['Wind down', 'Rest', '21:30', '22:30', 'daily']]],
-  ['Healthy day', 'Water, meals, walk, sleep', [
-    ['Wake up and water', 'Personal', '06:30', '06:45', 'daily'], ['Breakfast', 'Meal', '07:00', '07:30', 'daily'],
-    ['Walk', 'Exercise', '17:30', '18:15', 'daily'], ['Dinner', 'Meal', '19:00', '19:45', 'daily'], ['Sleep', 'Rest', '22:00', '23:00', 'daily']]],
-  ['Small business', 'Open, restock, accounts, close', [
-    ['Open shop', 'Work', '07:30', '08:00', 'weekdays'], ['Serve customers', 'Work', '08:00', '12:00', 'weekdays'],
-    ['Lunch', 'Meal', '12:00', '13:00', 'weekdays'], ['Restock', 'Errand', '13:00', '15:00', 'weekdays'],
-    ['Accounts', 'Work', '17:00', '17:45', 'weekdays'], ['Close shop', 'Work', '18:00', '18:30', 'weekdays']]],
-  ['Fitness', 'Workout, stretch, recovery', [
-    ['Stretch', 'Exercise', '06:00', '06:15', 'daily'], ['Workout', 'Exercise', '06:15', '07:15', 'daily'],
-    ['Protein meal', 'Meal', '07:30', '08:00', 'daily'], ['Evening walk', 'Exercise', '18:30', '19:00', 'daily']]],
-];
 
 const Label = ({ t }) => <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>{t}</Text>;
-const Row = ({ icon, title, sub, onPress }) => (
+const Row = ({ icon, title, sub, onPress, crown }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
     <Ionicons name={icon} size={24} color={G} />
     <View style={{ flex: 1 }}>
-      <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{title}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{title}</Text>
+        {crown ? <Crown /> : null}
+      </View>
       <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{sub}</Text>
     </View>
     <Ionicons name="chevron-forward" size={22} color="#999" />
@@ -42,61 +32,13 @@ const Row = ({ icon, title, sub, onPress }) => (
 );
 
 export default function More({ st, update, goTime }) {
+  const { user, configured } = useAuth();
+  const [page, setPage] = useState(null);
   const [restoring, setRestoring] = useState(false);
-  const [tpl, setTpl] = useState(false);
   const [raw, setRaw] = useState('');
   const [err, setErr] = useState('');
-
-  const addAll = (items) => {
-    const day = ymd(new Date());
-    const list = [...st.classes];
-    const skipped = [];
-    items.forEach(([subject, type, start, end, repeat], i) => {
-      const c = { id: String(Date.now() + i), subject, type, room: '', teacher: '', start, end, repeat, color: COL[type] || G, date: day, skip: [] };
-      if (findClash({ classes: list, tasks: st.tasks }, c)) skipped.push(subject);
-      else list.push(c);
-    });
-    update({ classes: list });
-    goTime();
-    if (skipped.length) Alert.alert('Some activities were skipped', `Added ${list.length - st.classes.length}. The time has been taken for: ${skipped.join(', ')}.`);
-  };
-  const apply = ([name, , items]) => Alert.alert(name, `Add ${items.length} activities starting today?`, [
-    { text: 'Add', onPress: () => addAll(items) },
-    { text: 'Cancel', style: 'cancel' },
-  ]);
-
-  const favC = favorites(st, 'c');
-  const favT = favorites(st, 't');
-  const hide = (kind, f) => {
-    const h = st.habits || {};
-    update({ habits: { ...h, [kind]: { ...(h[kind] || {}), [f.key]: { n: f.n, v: f.v, hidden: true } } } });
-  };
-  const addFavC = (f) => {
-    const v = f.v;
-    const c = { id: String(Date.now()), subject: v.subject, type: v.type, room: v.room, teacher: v.teacher, start: v.start, end: v.end, noEnd: v.noEnd, repeat: v.repeat, color: v.color, style: 'default', date: ymd(new Date()), skip: [] };
-    const k = findClash(st, c);
-    if (k) return Alert.alert('Time is taken', 'The time has been taken by "' + k.title + '". Free that slot first, or add the activity from the Timetable tab with another time.');
-    update({ classes: [...st.classes, c] });
-    goTime();
-  };
-  const addFavT = (f) => {
-    const v = f.v;
-    let due = null;
-    if (v.time) {
-      const now = new Date();
-      const [h, m] = v.time.split(':').map(Number);
-      const d = new Date();
-      d.setHours(h, m, 0, 0);
-      due = { date: ymd(d.getTime() > now.getTime() ? now : new Date(now.getTime() + 86400000)), time: v.time };
-    }
-    const until = due && v.until && v.until > due.time ? v.until : null;
-    if (due) {
-      const k = findClash(st, { date: due.date, start: due.time, end: until || due.time, repeat: v.repeat });
-      if (k) return Alert.alert('Time is taken', 'The time has been taken by "' + k.title + '".');
-    }
-    update({ tasks: [...st.tasks, { id: String(Date.now()), text: v.text, done: false, doneDays: [], due, until, style: 'default', repeat: due ? v.repeat : 'once' }] });
-    Alert.alert('Task added', v.text);
-  };
+  const [busy, setBusy] = useState(false);
+  const close = () => setPage(null);
 
   const backup = () => {
     const data = {};
@@ -124,6 +66,48 @@ export default function More({ st, update, goTime }) {
     }
   };
 
+  const plusOnly = (what) => {
+    if (!st.plus) { askUpgrade('feature', what); return false; }
+    return true;
+  };
+  const needAccount = () => {
+    if (!configured || !user) { Alert.alert('Sign in first', 'This needs an account. Open Account and sharing in More and sign in.'); return false; }
+    return true;
+  };
+  const cloudBackup = async () => {
+    if (!plusOnly('Cloud backup') || !needAccount() || busy) return;
+    setBusy(true);
+    try { await cloudSave(st); Alert.alert('Backed up', 'Your plans are saved to your account.'); }
+    catch (e) { Alert.alert('Could not back up', e && e.message === 'big' ? 'Your data is too large to back up.' : 'Check your internet and try again.'); }
+    setBusy(false);
+  };
+  const cloudRestore = async () => {
+    if (!plusOnly('Cloud backup') || !needAccount() || busy) return;
+    setBusy(true);
+    try {
+      const d = await cloudLoad();
+      Alert.alert('Restore from your account?', `This replaces your current data with ${d.classes.length} activities and ${d.tasks.length} tasks from your backup.`, [
+        { text: 'Restore', style: 'destructive', onPress: () => {
+          const p = {};
+          CLOUD_KEYS.forEach((k) => { if (k in d) p[k] = d[k]; });
+          update(p);
+          goTime();
+        } },
+        { text: 'Cancel', style: 'cancel' },
+      ]);
+    } catch (e) {
+      Alert.alert('Could not restore', e && e.message === 'none' ? 'No backup found for this account yet.' : 'Check your internet and try again.');
+    }
+    setBusy(false);
+  };
+  const pdf = async () => {
+    if (!plusOnly('Export as PDF') || busy) return;
+    setBusy(true);
+    try { await exportPdf(st); } catch (e) { Alert.alert('Could not export', 'Try again in a moment.'); }
+    setBusy(false);
+  };
+  const mail = (subject) => Linking.openURL('mailto:' + policy.contact + '?subject=' + encodeURIComponent(subject)).catch(() => Alert.alert('No email app found', 'Write to ' + policy.contact));
+
   return (
     <View style={{ flex: 1, backgroundColor: '#EEE' }}>
       <Header title="More" />
@@ -131,16 +115,35 @@ export default function More({ st, update, goTime }) {
         <Label t="BACKUP" />
         <Row icon="cloud-upload-outline" title="Back up my data" sub="Share it to WhatsApp, Gmail or Notes" onPress={backup} />
         <Row icon="cloud-download-outline" title="Restore from backup" sub="Paste a backup you saved" onPress={() => { setErr(''); setRestoring(true); }} />
+        <Row icon="cloud-done-outline" title="Back up to my account" crown={!st.plus} sub="Keep a copy in your account" onPress={cloudBackup} />
+        <Row icon="sync-outline" title="Restore from my account" crown={!st.plus} sub="Get your plans on a new phone" onPress={cloudRestore} />
+        <Row icon="document-text-outline" title="Export week as PDF" crown={!st.plus} sub="Share a neat copy of your week" onPress={pdf} />
         <Label t="TEMPLATES" />
-        <Row icon="albums-outline" title="Templates" sub={(st.received || []).length ? (st.received || []).length + ' received to add, plus starter plans' : 'Starter plans and items learned from you'} onPress={() => setTpl(true)} />
-        <AccountRows st={st} update={update} goTime={goTime} />
-        <Lessons st={st} update={update} />
+        <Row icon="albums-outline" title="Templates" sub={(st.received || []).length ? (st.received || []).length + ' received to add, plus starter plans' : 'Received, learned from you and starter plans'} onPress={() => setPage('templates')} />
+        <Label t="ACCOUNT" />
+        <Row icon="person-circle-outline" title="Account and sharing" sub={user ? user.email : 'Sign in, share, join and Plus'} onPress={() => setPage('account')} />
+        <Label t="LEARN" />
+        <Row icon="school-outline" title="Learn time management" sub="Short lessons to plan better" onPress={() => setPage('learn')} />
         <Label t="HELP" />
-        <HelpCards />
-        <PrivacyRow />
+        <Row icon="help-circle-outline" title="Help" sub="How to use TimeTimer, support and privacy" onPress={() => setPage('help')} />
         <Text style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 16 }}>TimeTimer</Text>
       </ScrollView>
-      <Templates visible={tpl} onClose={() => setTpl(false)} st={st} update={update} goTime={goTime} />
+
+      <Templates visible={page === 'templates'} onClose={close} st={st} update={update} goTime={goTime} />
+      <Page visible={page === 'account'} title="Account and sharing" onClose={close}>
+        <AccountRows st={st} update={update} goTime={goTime} />
+      </Page>
+      <Page visible={page === 'learn'} title="Learn time management" onClose={close}>
+        <Lessons st={st} update={update} />
+      </Page>
+      <Page visible={page === 'help'} title="Help" onClose={close}>
+        <HelpCards />
+        <Label t="SUPPORT" />
+        <Row icon="mail-outline" title="Contact support" sub="Questions or problems" onPress={() => mail('TimeTimer support')} />
+        <Row icon="flash-outline" title="Priority support" crown={!st.plus} sub="Faster replies for Plus members" onPress={() => (st.plus ? mail('[Plus] TimeTimer priority support') : askUpgrade('feature', 'Priority support'))} />
+        <PrivacyRow />
+      </Page>
+
       <Modal visible={restoring} animationType="slide" onRequestClose={() => setRestoring(false)}>
         <View style={{ flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 50 }}>
           <Text style={{ fontSize: 22, fontWeight: '600', marginBottom: 8 }}>Restore backup</Text>

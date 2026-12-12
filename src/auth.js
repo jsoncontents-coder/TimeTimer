@@ -3,7 +3,7 @@ import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   sendPasswordResetEmail, signOut, GoogleAuthProvider, signInWithCredential, deleteUser,
 } from 'firebase/auth';
-import { collection, deleteDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { auth, db, configured } from './firebase';
 import { GOOGLE_WEB_CLIENT_ID } from './config';
@@ -70,6 +70,7 @@ export const authApi = {
     if (!u) return;
     const snap = await getDocs(query(collection(db, 'shares'), where('ownerUid', '==', u.uid)));
     await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    await deleteDoc(doc(db, 'backups', u.uid)).catch(() => {});
     await deleteUser(u);
   },
 };
