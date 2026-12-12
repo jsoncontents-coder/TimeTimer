@@ -8,6 +8,7 @@ import { HelpCards } from './Help';
 import Lessons from '../Lessons';
 import PrivacyRow from '../Privacy';
 import AccountRows from '../AccountRows';
+import Templates from './Templates';
 
 const KEYS = ['title', 'hideStrip', 'classes', 'tasks', 'lead', 'remind', 'snooze', 'alarmMode', 'timeMode', 'notifyEnd', 'showNextTask', 'classStyle', 'taskStyle', 'widgetTheme', 'widgetContent', 'habits', 'ticks', 'learnMode', 'doneAct', 'plan', 'lessons', 'learnIntro', 'cheer'];
 const COL = { Work: '#5B7CFA', Meal: '#F0A030', Exercise: G, Personal: '#9C6ADE', Rest: '#3BA6C9', Family: '#E5617A', Errand: '#E5617A' };
@@ -42,6 +43,7 @@ const Row = ({ icon, title, sub, onPress }) => (
 
 export default function More({ st, update, goTime }) {
   const [restoring, setRestoring] = useState(false);
+  const [tpl, setTpl] = useState(false);
   const [raw, setRaw] = useState('');
   const [err, setErr] = useState('');
 
@@ -130,44 +132,7 @@ export default function More({ st, update, goTime }) {
         <Row icon="cloud-upload-outline" title="Back up my data" sub="Share it to WhatsApp, Gmail or Notes" onPress={backup} />
         <Row icon="cloud-download-outline" title="Restore from backup" sub="Paste a backup you saved" onPress={() => { setErr(''); setRestoring(true); }} />
         <Label t="TEMPLATES" />
-        {(favC.length > 0 || favT.length > 0) && (
-          <>
-            <Text style={{ fontSize: 13, color: G, fontWeight: '600', marginBottom: 8 }}>LEARNED FROM YOU</Text>
-            {favC.map((f) => (
-              <Pressable key={'c' + f.key} onPress={() => addFavC(f)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-                <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: f.v.color || G }} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{f.v.subject}</Text>
-                  <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{fmt12(f.v.start)}{f.v.noEnd ? '' : ' - ' + fmt12(f.v.end)} · used {f.n} times</Text>
-                </View>
-                <Pressable hitSlop={10} onPress={() => hide('c', f)}><Ionicons name="close-circle-outline" size={22} color="#999" /></Pressable>
-                <Ionicons name="add-circle-outline" size={24} color="#999" />
-              </Pressable>
-            ))}
-            {favT.map((f) => (
-              <Pressable key={'t' + f.key} onPress={() => addFavT(f)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-                <Ionicons name="checkbox-outline" size={24} color={G} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{f.v.text}</Text>
-                  <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>Task{f.v.time ? ' · ' + fmt12(f.v.time) : ''} · used {f.n} times</Text>
-                </View>
-                <Pressable hitSlop={10} onPress={() => hide('t', f)}><Ionicons name="close-circle-outline" size={22} color="#999" /></Pressable>
-                <Ionicons name="add-circle-outline" size={24} color="#999" />
-              </Pressable>
-            ))}
-            <Text style={{ fontSize: 13, color: '#777', marginBottom: 8 }}>STARTER TEMPLATES</Text>
-          </>
-        )}
-        {TEMPLATES.map((t) => (
-          <Pressable key={t[0]} onPress={() => apply(t)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-            <Ionicons name="albums-outline" size={24} color={G} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{t[0]}</Text>
-              <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{t[1]}</Text>
-            </View>
-            <Ionicons name="add-circle-outline" size={24} color="#999" />
-          </Pressable>
-        ))}
+        <Row icon="albums-outline" title="Templates" sub={(st.received || []).length ? (st.received || []).length + ' received to add, plus starter plans' : 'Starter plans and items learned from you'} onPress={() => setTpl(true)} />
         <AccountRows st={st} update={update} goTime={goTime} />
         <Lessons st={st} update={update} />
         <Label t="HELP" />
@@ -175,6 +140,7 @@ export default function More({ st, update, goTime }) {
         <PrivacyRow />
         <Text style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 16 }}>TimeTimer</Text>
       </ScrollView>
+      <Templates visible={tpl} onClose={() => setTpl(false)} st={st} update={update} goTime={goTime} />
       <Modal visible={restoring} animationType="slide" onRequestClose={() => setRestoring(false)}>
         <View style={{ flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 50 }}>
           <Text style={{ fontSize: 22, fontWeight: '600', marginBottom: 8 }}>Restore backup</Text>

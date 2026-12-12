@@ -34,11 +34,16 @@ export default function Timetable({ st, update, date, setDate, onAdd, onEdit }) 
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => update({ classes: st.classes.filter((x) => x.id !== c.id) }) },
   ]);
+  const askDeleteAll = () => Alert.alert('Delete all activities?', 'This deletes all ' + st.classes.length + ' activities on every day. This cannot be undone.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete all', style: 'destructive', onPress: () => update({ classes: [] }) },
+  ]);
   const actions = menu ? [
     { label: 'Edit', icon: 'create-outline', onPress: () => onEdit(menu) },
     ...(menu.repeat !== 'once' ? [{ label: 'Skip this date', icon: 'play-skip-forward-outline', onPress: () =>
       update({ classes: st.classes.map((x) => (x.id === menu.id ? { ...x, skip: [...(x.skip || []), date] } : x)) }) }] : []),
     { label: menu.repeat !== 'once' ? 'Delete all repeats' : 'Delete', icon: 'trash-outline', danger: true, onPress: () => askDelete(menu) },
+    { label: 'Delete all activities', icon: 'trash-bin-outline', danger: true, onPress: askDeleteAll },
   ] : [];
 
   return (

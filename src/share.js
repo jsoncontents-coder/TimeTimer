@@ -20,6 +20,14 @@ const clean = (c) => ({
   steps: (c.steps || []).map((s) => ({ text: s.text })),
 });
 
+const cleanTask = (t) => ({
+  text: t.text,
+  due: t.due ? { date: t.due.date, time: t.due.time } : null,
+  until: t.until || '',
+  repeat: t.repeat || 'once',
+  steps: (t.steps || []).map((x) => ({ text: x.text })),
+});
+
 async function freeCode() {
   for (let i = 0; i < 6; i++) {
     const code = makeCode();
@@ -30,13 +38,17 @@ async function freeCode() {
 }
 
 // Creates (or updates) the shared copy. Returns the code.
-export async function publishTimetable(user, st, existingCode) {
+// sel = { classes: [...], tasks: [...] } is what the owner ticked. Without it, all activities are shared.
+export async function publishTimetable(user, st, existingCode, sel) {
   const code = existingCode || (await freeCode());
+  const classes = sel ? sel.classes : st.classes;
+  const tasks = sel ? sel.tasks : [];
   const data = {
     ownerUid: user.uid,
     ownerName: user.displayName || (user.email || '').split('@')[0],
     title: st.title || 'My timetable',
-    classes: st.classes.map(clean),
+    classes: classes.map(clean),
+    tasks: tasks.map(cleanTask),
     updatedAt: serverTimestamp(),
   };
   if (existingCode) await setDoc(doc(db, 'shares', code), data, { merge: true });

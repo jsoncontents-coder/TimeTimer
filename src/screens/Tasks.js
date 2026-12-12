@@ -8,6 +8,7 @@ import TimeInput, { validTime } from '../TimeInput';
 import ActionSheet from '../ActionSheet';
 import StepsEditor, { StepList } from '../StepsEditor';
 import { ymd, parse, addDays, findClash, clashText, bumpHabit, stepsDone, toggleStep } from '../data';
+import { atLimit, askUpgrade } from '../plus';
 
 const REPEATS = [['once', 'Once'], ['daily', 'Daily'], ['weekdays', 'Mon-Fri'], ['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks']];
 const STYLE_OPTS = [['default', 'Use setting'], ['alarm', 'Full-screen'], ['notification', 'Notification']];
@@ -35,6 +36,7 @@ export default function Tasks({ st, update }) {
   const add = () => {
     const t = text.trim();
     if (!t) return setErr('Enter a task');
+    if (!editId && atLimit(st, 'tasks')) return askUpgrade('limit', 'tasks');
     const untilV = until === '00:00' && time !== '00:00' ? '24:00' : until;
     let dueDate = date;
     if (rem) {
@@ -82,9 +84,14 @@ export default function Tasks({ st, update }) {
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => { if (editId === x.id) reset(); update({ tasks: st.tasks.filter((y) => y.id !== x.id) }); } },
   ]);
+  const askDeleteAll = () => Alert.alert('Delete all tasks?', 'This deletes all ' + st.tasks.length + ' tasks. This cannot be undone.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete all', style: 'destructive', onPress: () => { reset(); update({ tasks: [] }); } },
+  ]);
   const actions = menu ? [
     { label: 'Edit', icon: 'create-outline', onPress: () => startEdit(menu) },
     { label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => askDelete(menu) },
+    { label: 'Delete all tasks', icon: 'trash-bin-outline', danger: true, onPress: askDeleteAll },
   ] : [];
   return (
     <View style={{ flex: 1, backgroundColor: '#EEE' }}>

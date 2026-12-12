@@ -5,6 +5,7 @@ import { Header, G } from '../ui';
 import { testReminder } from '../alarms';
 import { askOne, readStatus } from '../PermissionGate';
 import { streakOf, ymd } from '../data';
+import { askUpgrade, Crown } from '../plus';
 
 const INK = '#1C2421';
 const MUTED = '#7A8580';
@@ -170,11 +171,12 @@ export default function Settings({ st, update }) {
                   {WCOLORS.map(([k, name, c]) => {
                     const sel = k === (st.widgetTheme ?? 'green');
                     return (
-                      <Pressable key={k} onPress={() => { update({ widgetTheme: k }); setSheet(null); }} accessibilityLabel={name}
+                      <Pressable key={k} onPress={() => { if (k !== 'green' && !st.plus) { setSheet(null); setTimeout(() => askUpgrade('feature', 'Widget colors'), 350); return; } update({ widgetTheme: k }); setSheet(null); }} accessibilityLabel={name}
                         style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: sel ? INK : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}>
                           {sel && <Ionicons name="checkmark" size={22} color="#fff" />}
                         </View>
+                       {k !== 'green' && !st.plus && <View style={{ position: 'absolute', top: -6, right: -6, backgroundColor: '#fff', borderRadius: 10, padding: 2 }}><Crown size={14} /></View>}
                       </Pressable>
                     );
                   })}

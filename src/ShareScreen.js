@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from './auth';
 import { AuthPanel } from './AuthScreen';
-import { fetchShared, mergeShared, publishTimetable, stopSharing } from './share';
+import { fetchShared, publishTimetable, stopSharing } from './share';
+import { askUpgrade } from './plus';
+import { fmt12 } from './timefmt';
 import { APP_LINK } from './config';
 
 const G = '#00C16E';
@@ -30,20 +32,46 @@ const Big = ({ icon, label, onPress, busy, outline }) => (
     <Text style={{ fontSize: 16, fontWeight: '700', color: outline ? G : '#fff' }}>{label}</Text>
   </Pressable>
 );
+const Tick = ({ on, title, sub, color, onPress }) => (
+  <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
+    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? G : '#B5BDB9'} />
+    <View style={{ width: 5, alignSelf: 'stretch', borderRadius: 3, backgroundColor: color || '#C9D0CC' }} />
+    <View style={{ flex: 1 }}>
+      <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '600', color: INK }}>{title}</Text>
+      {!!sub && <Text numberOfLines={1} style={{ fontSize: 12, color: MUTED }}>{sub}</Text>}
+    </View>
+  </Pressable>
+);
+const taskSub = (t) => 'Task' + (t.due ? ' \u00B7 ' + fmt12(t.due.time) : '');
 
 export function ShareModal({ visible, onClose, st, update }) {
   const { user, configured } = useAuth();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [off, setOff] = useState({});
   const code = st.shareCode;
-  const n = st.classes.length;
+  useEffect(() => { if (visible) setOff({}); }, [visible]);
+
+  const chosenC = st.classes.filter((c) => !off['c' + c.id]);
+  const chosenT = st.tasks.filter((t) => !off['t' + t.id]);
+  const n = chosenC.length + chosenT.length;
+  const total = st.classes.length + st.tasks.length;
+  const flip = (k) => { setOff((o) => ({ ...o, [k]: !o[k] })); setMsg(''); };
+  const all = () => setOff({});
+  const none = () => {
+    const o = {};
+    st.classes.forEach((c) => { o['c' + c.id] = true; });
+    st.tasks.forEach((t) => { o['t' + t.id] = true; });
+    setOff(o);
+  };
 
   const publish = async () => {
-    if (!n) return setMsg('Add some activities first, then share.');
+    if (!st.plus) return askUpgrade('feature', 'Sharing your timetable');
+    if (!n) return setMsg('Tick at least one activity or task to share.');
     setBusy(true);
     setMsg('');
     try {
-      const c = await publishTimetable(user, st, code);
+      const c = await publishTimetable(user, st, code, { classes: chosenC, tasks: chosenT });
       update({ shareCode: c });
       setMsg(code ? 'Your shared copy is up to date.' : 'Your timetable is ready to share.');
     } catch (e) {
@@ -69,21 +97,28 @@ export function ShareModal({ visible, onClose, st, update }) {
         ) : (
           <View style={{ padding: 16 }}>
             <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 18 }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED }}>WHAT YOU SHARE</Text>
+              <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED }}>CHOOSE WHAT TO SHARE</Text>
               <Text style={{ fontSize: 20, fontWeight: '800', color: INK, marginTop: 6 }}>{st.title || 'My timetable'}</Text>
-              <Text style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>{n + (n === 1 ? ' activity' : ' activities') + ' with times, repeats and steps. Your tasks and settings are not shared.'}</Text>
+              <Text style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>{n + ' of ' + total + ' selected. Only ticked items are shared. Your settings and progress are never shared.'}</Text>
+              <View style={{ flexDirection: 'row', gap: 18, marginTop: 10 }}>
+                <Pressable onPress={all}><Text style={{ color: G, fontWeight: '700' }}>Select all</Text></Pressable>
+                <Pressable onPress={none}><Text style={{ color: G, fontWeight: '700' }}>Select none</Text></Pressable>
+              </View>
+              {total === 0 && <Text style={{ color: MUTED, marginTop: 12 }}>Nothing to share yet. Add activities or tasks first.</Text>}
+              {st.classes.map((c) => <Tick key={'c' + c.id} on={!off['c' + c.id]} title={c.subject} sub={'Activity \u00B7 ' + fmt12(c.start)} color={c.color} onPress={() => flip('c' + c.id)} />)}
+              {st.tasks.map((t) => <Tick key={'t' + t.id} on={!off['t' + t.id]} title={t.text} sub={taskSub(t)} onPress={() => flip('t' + t.id)} />)}
             </View>
             {code ? (
               <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 18, marginTop: 12, alignItems: 'center' }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED }}>SHARE CODE</Text>
                 <Text selectable style={{ fontSize: 36, fontWeight: '800', letterSpacing: 4, color: G, marginTop: 6 }}>{code}</Text>
-                <Text style={{ fontSize: 13, color: MUTED, textAlign: 'center', marginTop: 6 }}>Anyone with this code can add a copy of your timetable.</Text>
+                <Text style={{ fontSize: 13, color: MUTED, textAlign: 'center', marginTop: 6 }}>Anyone with this code can add a copy of what you shared.</Text>
               </View>
             ) : null}
             {code ? <Big icon="share-social-outline" label="Send the code" onPress={send} /> : null}
             <Big icon={code ? 'refresh-outline' : 'cloud-upload-outline'} label={code ? 'Update shared copy' : 'Create share code'} onPress={publish} busy={busy} outline={!!code} />
             {code ? <Pressable onPress={stop} style={{ padding: 16, alignItems: 'center' }}><Text style={{ color: '#D33', fontWeight: '600' }}>Stop sharing</Text></Pressable> : null}
-            {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Could not') || msg.startsWith('Add some') ? '#D33' : '#0B7A55', marginTop: 12 }}>{msg}</Text>}
+            {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Could not') || msg.startsWith('Tick at least') ? '#D33' : '#0B7A55', marginTop: 12 }}>{msg}</Text>}
           </View>
         )}
       </Shell>
@@ -91,18 +126,20 @@ export function ShareModal({ visible, onClose, st, update }) {
   );
 }
 
-export function JoinModal({ visible, onClose, st, update, goTime }) {
+export function JoinModal({ visible, onClose, st, update }) {
   const { configured } = useAuth();
   const [code, setCode] = useState('');
   const [found, setFound] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [off, setOff] = useState({});
 
-  const close = () => { setCode(''); setFound(null); setMsg(''); onClose(); };
+  const close = () => { setCode(''); setFound(null); setMsg(''); setOff({}); onClose(); };
   const look = async () => {
     setBusy(true);
     setMsg('');
     setFound(null);
+    setOff({});
     try {
       setFound(await fetchShared(code));
     } catch (e) {
@@ -110,12 +147,21 @@ export function JoinModal({ visible, onClose, st, update, goTime }) {
     }
     setBusy(false);
   };
-  const add = () => {
-    const { list, added, skipped } = mergeShared(st, found);
-    update({ classes: list });
-    Alert.alert('Timetable added', added + ' activities added.' + (skipped ? ' ' + skipped + ' skipped because the time is already taken.' : ''));
+  const flip = (k) => { setOff((o) => ({ ...o, [k]: !o[k] })); setMsg(''); };
+  const fc = (found && found.classes) || [];
+  const ft = (found && found.tasks) || [];
+  const picked = fc.filter((_, i) => !off['c' + i]).length + ft.filter((_, i) => !off['t' + i]).length;
+
+  const accept = () => {
+    const from = found.ownerName || 'a friend';
+    const base = Date.now();
+    const chosen = [];
+    fc.forEach((c, i) => { if (!off['c' + i]) chosen.push({ id: 'r' + base + 'c' + i, kind: 'c', from, v: c }); });
+    ft.forEach((t, i) => { if (!off['t' + i]) chosen.push({ id: 'r' + base + 't' + i, kind: 't', from, v: t }); });
+    if (!chosen.length) return setMsg('Tick at least one item to accept.');
+    update({ received: [...(st.received || []), ...chosen] });
     close();
-    if (goTime) goTime();
+    Alert.alert('Saved to Templates', chosen.length + (chosen.length === 1 ? ' item is' : ' items are') + ' waiting under Received. Open More, then Templates, and tap + to add them to your plan.');
   };
 
   return (
@@ -134,15 +180,11 @@ export function JoinModal({ visible, onClose, st, update, goTime }) {
               <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 18, marginTop: 16 }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED }}>FOUND</Text>
                 <Text style={{ fontSize: 20, fontWeight: '800', color: INK, marginTop: 6 }}>{found.title}</Text>
-                <Text style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>{'By ' + (found.ownerName || 'a friend') + ' \u00B7 ' + (found.classes || []).length + ' activities'}</Text>
-                {(found.classes || []).slice(0, 6).map((c, i) => (
-                  <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
-                    <View style={{ width: 6, height: 28, borderRadius: 3, backgroundColor: c.color || G }} />
-                    <Text style={{ flex: 1, fontSize: 15, color: INK }}>{c.subject}</Text>
-                    <Text style={{ fontSize: 13, color: MUTED }}>{c.start}</Text>
-                  </View>
-                ))}
-                <Big icon="add-circle-outline" label="Add to my timetable" onPress={add} />
+                <Text style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>{'By ' + (found.ownerName || 'a friend') + ' \u00B7 ' + fc.length + ' activities' + (ft.length ? ' \u00B7 ' + ft.length + ' tasks' : '')}</Text>
+                <Text style={{ fontSize: 13, color: MUTED, marginTop: 8 }}>Tick what you want to receive.</Text>
+                {fc.map((c, i) => <Tick key={'c' + i} on={!off['c' + i]} title={c.subject} sub={'Activity \u00B7 ' + fmt12(c.start)} color={c.color} onPress={() => flip('c' + i)} />)}
+                {ft.map((t, i) => <Tick key={'t' + i} on={!off['t' + i]} title={t.text} sub={taskSub(t)} onPress={() => flip('t' + i)} />)}
+                <Big icon="download-outline" label={'Accept ' + picked + (picked === 1 ? ' item' : ' items')} onPress={accept} />
               </View>
             )}
           </View>

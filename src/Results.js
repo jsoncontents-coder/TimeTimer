@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import { addDays, dayProgress, parse, ymd } from './data';
 import { fmt12 } from './timefmt';
+import { askUpgrade, Crown } from './plus';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -110,6 +111,13 @@ export default function ResultsModal({ st, visible, onClose }) {
             </View>
           </View>
 
+          {!st.plus && (
+            <Pressable onPress={() => { onClose(); setTimeout(() => askUpgrade('feature', '30-day results history'), 350); }} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Crown size={22} />
+              <Text style={{ flex: 1, fontSize: 15, fontWeight: '700', color: INK }}>See your last 30 days</Text>
+              <Ionicons name="chevron-forward" size={20} color="#B5BDB9" />
+            </Pressable>
+          )}
           <Pressable onPress={onClose} style={{ marginTop: 18, padding: 15, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
             <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Close</Text>
           </Pressable>

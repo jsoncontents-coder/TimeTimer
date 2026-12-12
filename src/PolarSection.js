@@ -6,47 +6,55 @@ import { polarReady, polarCheckout, polarPortal } from './polar';
 const G = '#00C16E';
 const INK = '#1C2421';
 const MUTED = '#7A8580';
+const RED = '#D33';
 
-// Display prices. They must match the two products you create in Polar (see POLAR-SETUP.md).
 const PLANS = [
   { id: 'monthly', title: 'Monthly', price: '$2', per: 'per month' },
   { id: 'yearly', title: 'Yearly', price: '$16', per: 'per year' },
 ];
 
-export default function PolarSection({ st }) {
+export default function PolarSection({ st, solo }) {
   const { user, configured } = useAuth();
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
   if (!polarReady() || !configured || !user) return null;
 
   const run = async (key, fn) => {
     setBusy(key);
     setMsg('');
+    setErr('');
     try {
       await fn();
       setMsg('Finish in your browser, then come back. Plus turns on by itself after payment (can take a minute).');
     } catch (e) {
-      setMsg((e && e.message) || 'Could not open checkout. Try again.');
+      setErr((e && e.message) || 'Could not open checkout. Try again.');
     }
     setBusy('');
   };
+  const Notes = () => (
+    <>
+      {!!err && <Text style={{ textAlign: 'center', color: RED, fontWeight: '600', marginTop: 8, marginBottom: 6 }}>{err}</Text>}
+      {!!msg && <Text style={{ textAlign: 'center', color: MUTED, marginTop: 8, marginBottom: 6 }}>{msg}</Text>}
+    </>
+  );
 
-  // Already subscribed through Polar: let them manage it.
   if (st.plusPolar) {
     return (
       <View style={{ margin: 16, marginTop: 4, alignItems: 'center' }}>
+        {solo && <Text style={{ fontSize: 22, fontWeight: '800', color: INK, marginBottom: 14 }}>You have TimeTimer Plus</Text>}
         <Pressable disabled={!!busy} onPress={() => run('portal', polarPortal)} style={{ padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
-          {busy === 'portal' ? <ActivityIndicator color={G} /> : <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage subscription (card payment)</Text>}
+          {busy === 'portal' ? <ActivityIndicator color={G} /> : <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage subscription</Text>}
         </Pressable>
-        {!!msg && <Text style={{ textAlign: 'center', color: MUTED, marginTop: 8 }}>{msg}</Text>}
+        <Notes />
       </View>
     );
   }
-  if (st.plus) return null; // active through another method
+  if (st.plus) return null;
 
   return (
     <View style={{ marginHorizontal: 16, marginTop: 4 }}>
-      <Text style={{ textAlign: 'center', color: MUTED, fontWeight: '700', marginBottom: 10 }}>Or pay by card online</Text>
+      <Text style={{ textAlign: 'center', color: MUTED, fontWeight: '700', marginBottom: 10 }}>{solo ? 'Choose a plan' : 'Or pay by card online'}</Text>
       {PLANS.map((p) => (
         <Pressable key={p.id} disabled={!!busy} onPress={() => run(p.id, () => polarCheckout(p.id))}
           style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 16, marginBottom: 10, backgroundColor: '#fff', borderWidth: 2, borderColor: '#E8ECEA' }}>
@@ -59,9 +67,9 @@ export default function PolarSection({ st }) {
           )}
         </Pressable>
       ))}
-      {!!msg && <Text style={{ textAlign: 'center', color: MUTED, marginBottom: 6 }}>{msg}</Text>}
+      <Notes />
       <Text style={{ fontSize: 12, color: MUTED, lineHeight: 18, textAlign: 'center' }}>
-        Secure checkout by Polar opens in your browser. The subscription renews automatically until you cancel it. You can cancel any time from this screen.
+        Secure card checkout opens in your browser. The subscription renews automatically until you cancel it. You can cancel any time from this screen.
       </Text>
     </View>
   );

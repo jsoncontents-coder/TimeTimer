@@ -8,11 +8,13 @@ service cloud.firestore {
       allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
       allow create: if request.auth != null
         && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.classes.size() <= 300;
+        && request.resource.data.classes.size() <= 300
+        && (!('tasks' in request.resource.data) || request.resource.data.tasks.size() <= 300);
       allow update: if request.auth != null
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.classes.size() <= 300;
+        && request.resource.data.classes.size() <= 300
+        && (!('tasks' in request.resource.data) || request.resource.data.tasks.size() <= 300);
       allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
     }
 

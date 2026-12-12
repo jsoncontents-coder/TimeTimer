@@ -5,6 +5,7 @@ import { useAuth } from './auth';
 import { AuthPanel } from './AuthScreen';
 import { billingReady, buy, loadPackages, restore } from './billing';
 import PolarSection from './PolarSection';
+import { polarReady } from './polar';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -12,6 +13,9 @@ const MUTED = '#7A8580';
 
 // Only list features that really exist in this version. Add a line when you ship a new Plus feature.
 export const PLUS_FEATURES = [
+  ['infinite-outline', 'Unlimited activities and tasks', 'Free plans are limited to 15 activities and 15 tasks.'],
+  ['share-social-outline', 'Share your timetable', 'Create a code and send the activities and tasks you choose. Joining is always free.'],
+  ['color-palette-outline', 'Widget colors', 'Blue, purple, red and dark widget themes.'],
   ['stats-chart-outline', '30 days of results history', 'See your marks and average for the last 30 days, not just 7.'],
 ];
 
@@ -56,7 +60,9 @@ export function PlusModal({ visible, onClose, st }) {
 
   let body;
   if (!billingReady()) {
-    body = <View style={{ margin: 16, backgroundColor: '#FFF3E0', borderRadius: 14, padding: 14 }}><Text style={{ color: '#8A5200', lineHeight: 20 }}>Purchases are not set up in this build yet.</Text></View>;
+    body = polarReady()
+      ? (!configured || !user ? <AuthPanel title="Create an account to subscribe" sub="Your subscription follows your account, so you can restore it on any phone." onDone={() => {}} /> : null)
+      : <View style={{ margin: 16, backgroundColor: '#FFF3E0', borderRadius: 14, padding: 14 }}><Text style={{ color: '#8A5200', lineHeight: 20 }}>Purchases are not set up in this build yet.</Text></View>;
   } else if (!configured || !user) {
     body = <AuthPanel title="Create an account to subscribe" sub="Your subscription follows your account, so you can restore it on any phone." onDone={() => {}} />;
   } else if (st.plus) {
@@ -122,7 +128,7 @@ export function PlusModal({ visible, onClose, st }) {
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
           {body}
-          <PolarSection st={st} />
+          <PolarSection st={st} solo={!billingReady()} />
           {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Welcome') || msg.startsWith('Plus restored') || msg.startsWith('Purchase finished') ? '#0B7A55' : '#D33', marginHorizontal: 16, marginTop: 4 }}>{msg}</Text>}
         </ScrollView>
       </View>

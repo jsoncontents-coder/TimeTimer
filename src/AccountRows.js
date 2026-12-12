@@ -5,14 +5,18 @@ import { authApi, useAuth } from './auth';
 import { AuthPanel } from './AuthScreen';
 import { ShareModal, JoinModal } from './ShareScreen';
 import { PlusModal } from './Paywall';
+import { askUpgrade, Crown } from './plus';
 
 const G = '#00C16E';
 
-const Row = ({ icon, title, sub, onPress, danger }) => (
+const Row = ({ icon, title, sub, onPress, danger, crown }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
     <Ionicons name={icon} size={24} color={danger ? '#D33' : G} />
     <View style={{ flex: 1 }}>
-      <Text style={{ fontSize: 16, fontWeight: '600', color: danger ? '#D33' : '#222' }}>{title}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 16, fontWeight: '600', color: danger ? '#D33' : '#222' }}>{title}</Text>
+        {crown ? <Crown /> : null}
+      </View>
       {!!sub && <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{sub}</Text>}
     </View>
     <Ionicons name="chevron-forward" size={22} color="#999" />
@@ -45,7 +49,7 @@ export default function AccountRows({ st, update, goTime }) {
     <>
       <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>ACCOUNT AND SHARING</Text>
       <Row icon="person-circle-outline" title={user ? (user.displayName || user.email) : 'Sign in or create an account'} sub={user ? user.email : 'Needed to share timetables and to subscribe'} onPress={() => (user ? null : setM('auth'))} />
-      <Row icon="share-social-outline" title="Share my timetable" sub={st.shareCode ? 'Code: ' + st.shareCode : 'Send your timetable to a friend'} onPress={() => setM('share')} />
+      <Row icon="share-social-outline" title="Share my timetable" crown={!st.plus} sub={st.shareCode ? 'Code: ' + st.shareCode : 'Send your timetable to a friend'} onPress={() => (!st.plus && !st.shareCode ? askUpgrade('feature', 'Sharing your timetable') : setM('share'))} />
       <Row icon="enter-outline" title="Join a timetable" sub="Enter a code a friend sent you" onPress={() => setM('join')} />
       <Row icon="star-outline" title="TimeTimer Plus" sub={st.plus ? 'Active' : 'Unlock more features'} onPress={() => setM('plus')} />
       {user && <Row icon="log-out-outline" title="Sign out" onPress={out} />}

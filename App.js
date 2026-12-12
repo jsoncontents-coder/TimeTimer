@@ -19,6 +19,8 @@ import { AuthProvider } from './src/auth';
 import { AuthGate } from './src/AuthScreen';
 import BillingHost from './src/billing';
 import PolarHost from './src/polar';
+import UpgradeHost from './src/UpgradeHost';
+import { atLimit, askUpgrade } from './src/plus';
 
 const TABS = [['today', 'Today', 'today-outline'], ['time', 'Timetable', 'calendar-outline'], ['tasks', 'Tasks', 'checkbox-outline'], ['settings', 'Settings', 'settings-outline'], ['more', 'More', 'ellipsis-horizontal']];
 
@@ -61,10 +63,11 @@ function Main() {
       <AuthGate st={st} update={update} ready={ready} />
       <BillingHost update={update} />
       <PolarHost st={st} update={update} />
+      <UpgradeHost st={st} />
       <CoachHost st={st} update={update} ready={ready} />
       <View style={{ flex: 1 }}>
         {tab === 'today' && <Today st={st} update={update} />}
-        {tab === 'time' && <Timetable st={st} update={update} date={date} setDate={setDate} onAdd={() => { setEditing(null); setAdding(true); }} onEdit={(c) => { setEditing(c); setAdding(true); }} />}
+        {tab === 'time' && <Timetable st={st} update={update} date={date} setDate={setDate} onAdd={() => { if (atLimit(st, 'classes')) return askUpgrade('limit', 'activities'); setEditing(null); setAdding(true); }} onEdit={(c) => { setEditing(c); setAdding(true); }} />}
         {tab === 'tasks' && <Tasks st={st} update={update} />}
         {tab === 'settings' && <Settings st={st} update={update} />}
         {tab === 'more' && <More st={st} update={update} goTime={() => setTab('time')} />}
