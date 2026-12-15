@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { AppState, View, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,7 +25,9 @@ import { atLimit, askUpgrade } from './src/plus';
 const TABS = [['today', 'Today', 'today-outline'], ['time', 'Timetable', 'calendar-outline'], ['tasks', 'Tasks', 'checkbox-outline'], ['settings', 'Settings', 'settings-outline'], ['more', 'More', 'ellipsis-horizontal']];
 
 function Main() {
-  const [st, setSt] = useState(initial);
+  const [st0, setSt] = useState(initial);
+  // Learning mode is a Plus feature: without Plus it is switched off everywhere.
+  const st = useMemo(() => (st0.learnMode && !st0.plus ? { ...st0, learnMode: false } : st0), [st0]);
   const [ready, setReady] = useState(false);
   const [splash, setSplash] = useState(true);
   const [date, setDate] = useState(ymd(new Date()));

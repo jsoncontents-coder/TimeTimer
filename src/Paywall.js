@@ -16,6 +16,7 @@ export const PLUS_FEATURES = [
   ['infinite-outline', 'Unlimited activities and tasks', 'Free plans are limited to 15 activities and 15 tasks.'],
   ['share-social-outline', 'Share your timetable', 'Create a code and send the activities and tasks you choose. Joining is always free.'],
   ['color-palette-outline', 'Widget colors', 'Blue, purple, red and dark widget themes.'],
+  ['school-outline', 'Learning mode', 'Reminders pause while you tick each item yourself, with coaching and a daily mark.'],
   ['cloud-upload-outline', 'Cloud backup', 'Save your plans to your account and restore them on any phone.'],
   ['document-text-outline', 'Export as PDF', 'Share a neat PDF of your week.'],
   ['headset-outline', 'Priority support', 'Your messages are answered first.'],

@@ -6,6 +6,7 @@ import { AuthPanel } from './AuthScreen';
 import { ShareModal, JoinModal } from './ShareScreen';
 import { PlusModal } from './Paywall';
 import { askUpgrade, Crown } from './plus';
+import Avatar from './Avatar';
 
 const G = '#00C16E';
 
@@ -47,6 +48,11 @@ export default function AccountRows({ st, update, goTime }) {
 
   return (
     <>
+      <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 14 }}>
+        <Avatar size={96} editable />
+        <Text style={{ fontSize: 17, fontWeight: '700', color: '#1C2421', marginTop: 10 }}>{user ? (user.displayName || user.email) : 'Your profile'}</Text>
+        <Text style={{ fontSize: 12, color: '#7A8580', marginTop: 2 }}>Tap + to change your picture. It stays on this phone.</Text>
+      </View>
       <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>ACCOUNT AND SHARING</Text>
       <Row icon="person-circle-outline" title={user ? (user.displayName || user.email) : 'Sign in or create an account'} sub={user ? user.email : 'Needed to share timetables and to subscribe'} onPress={() => (user ? null : setM('auth'))} />
       <Row icon="share-social-outline" title="Share my timetable" crown={!st.plus} sub={st.shareCode ? 'Code: ' + st.shareCode : 'Send your timetable to a friend'} onPress={() => (!st.plus && !st.shareCode ? askUpgrade('feature', 'Sharing your timetable') : setM('share'))} />

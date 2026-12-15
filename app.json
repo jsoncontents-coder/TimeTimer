@@ -29,7 +29,8 @@
       "expo-notifications",
       "@react-native-google-signin/google-signin",
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      ["expo-image-picker", { "photosPermission": "TimeTimer uses your photos so you can choose a profile picture.", "cameraPermission": "TimeTimer uses the camera so you can take a profile picture.", "microphonePermission": false }]
     ],
     "extra": {
       "eas": {

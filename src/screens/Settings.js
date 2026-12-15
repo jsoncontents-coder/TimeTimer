@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header, G } from '../ui';
 import { testReminder } from '../alarms';
 import { askOne, readStatus } from '../PermissionGate';
-import { streakOf, ymd } from '../data';
 import { askUpgrade, Crown } from '../plus';
 
 const INK = '#1C2421';
@@ -93,7 +92,6 @@ export default function Settings({ st, update }) {
     return () => sub.remove();
   }, [refresh]);
   const on = st.remind !== false;
-  const streak = streakOf(st, ymd(new Date()));
   const pick = (key, icon, color) => <NavRow icon={icon} color={color} title={PICKS[key].title} value={labelOf(key, st)} onPress={() => setSheet(key)} />;
   const wcolor = WCOLORS.find((c) => c[0] === (st.widgetTheme ?? 'green')) || WCOLORS[0];
   const P = sheet && PICKS[sheet];
@@ -120,17 +118,6 @@ export default function Settings({ st, update }) {
           {pick('cstyle', 'calendar-outline', '#3B82F6')}<Sep />
           {pick('tstyle', 'checkbox-outline', '#E5617A')}<Sep />
           <SwitchRow icon="timer-outline" color="#00C16E" title="Notify when a time is over" sub="A banner when an activity or task ends" value={st.notifyEnd !== false} onChange={(v) => update({ notifyEnd: v })} />
-        </Card>
-
-        <Head t="LEARNING" />
-        <Card>
-          <SwitchRow icon="school-outline" color="#9C6ADE" title="Learning mode" sub="No start reminders. You check in with the app. Coaching, marks and encouragement." value={!!st.learnMode} onChange={(v) => update({ learnMode: v })} />
-          {!!st.learnMode && (
-            <>
-              <Sep />
-              <InfoRow icon="flame-outline" color="#F0A030" title="Current streak" value={streak + (streak === 1 ? ' day' : ' days')} />
-            </>
-          )}
         </Card>
 
         <Head t="DISPLAY" />

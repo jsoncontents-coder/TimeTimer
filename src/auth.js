@@ -4,7 +4,7 @@ import {
   sendPasswordResetEmail, signOut, GoogleAuthProvider, signInWithCredential, deleteUser,
 } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { auth, db, configured } from './firebase';
 import { GOOGLE_WEB_CLIENT_ID } from './config';
 
@@ -37,7 +37,7 @@ const MESSAGES = {
 };
 
 export const authApi = {
-  nice: (e) => MESSAGES[e && e.code] || 'Something went wrong. Please try again.',
+  nice: (e) => (e && e.message === 'google' ? 'Google sign-in did not work (' + e.detail + '). Please use email for now, or tell support this code.' : MESSAGES[e && e.code] || 'Something went wrong. Please try again.'),
 
   signUp: async (email, password, name) => {
     const c = await createUserWithEmailAndPassword(auth, email.trim(), password);
@@ -48,13 +48,24 @@ export const authApi = {
   signIn: async (email, password) => (await signInWithEmailAndPassword(auth, email.trim(), password)).user,
 
   google: async () => {
-    await GoogleSignin.hasPlayServices();
-    const res = await GoogleSignin.signIn();
+    const fail = (detail) => { const err = new Error('google'); err.detail = detail; return err; };
+    if (!GOOGLE_WEB_CLIENT_ID) throw fail('the Web client ID is empty in config.js');
+    let res;
+    try {
+      await GoogleSignin.hasPlayServices();
+      res = await GoogleSignin.signIn();
+    } catch (e) {
+      if (e && e.code === statusCodes.SIGN_IN_CANCELLED) throw new Error('cancelled');
+      throw fail('code ' + String((e && (e.code || e.message)) || 'unknown'));
+    }
     if (res && res.type === 'cancelled') throw new Error('cancelled');
     const idToken = (res && res.data && res.data.idToken) || (res && res.idToken);
-    if (!idToken) throw new Error('cancelled');
-    const credential = GoogleAuthProvider.credential(idToken);
-    return (await signInWithCredential(auth, credential)).user;
+    if (!idToken) throw fail('no ID token');
+    try {
+      return (await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))).user;
+    } catch (e) {
+      throw fail('Firebase ' + String((e && e.code) || 'error'));
+    }
   },
 
   reset: (email) => sendPasswordResetEmail(auth, email.trim()),

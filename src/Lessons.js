@@ -34,7 +34,7 @@ export default function Lessons({ st, update }) {
         <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E8ECEA', marginTop: 8 }}>
           <View style={{ width: (count / LESSONS.length) * 100 + '%', height: 8, borderRadius: 4, backgroundColor: G }} />
         </View>
-        {!st.learnMode && <Text style={{ fontSize: 13, color: '#7A8580', marginTop: 8 }}>Turn on Learning mode in Settings for coaching while you plan.</Text>}
+        {!st.learnMode && <Text style={{ fontSize: 13, color: '#7A8580', marginTop: 8 }}>Turn on Learning mode (Plus) in More for coaching while you plan.</Text>}
       </View>
       {LESSONS.map((l) => (
         <Pressable key={l.id} onPress={() => setOpen(l.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8, borderRadius: 12 }}>

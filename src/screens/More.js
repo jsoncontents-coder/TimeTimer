@@ -7,6 +7,8 @@ import Lessons from '../Lessons';
 import PrivacyRow from '../Privacy';
 import AccountRows from '../AccountRows';
 import Templates from './Templates';
+import Learning from './Learning';
+import Avatar from '../Avatar';
 import Page from './Page';
 import policy from '../policy.json';
 import { useAuth } from '../auth';
@@ -17,9 +19,9 @@ import { exportPdf } from '../exportPdf';
 const KEYS = ['title', 'hideStrip', 'classes', 'tasks', 'lead', 'remind', 'snooze', 'alarmMode', 'timeMode', 'notifyEnd', 'showNextTask', 'classStyle', 'taskStyle', 'widgetTheme', 'widgetContent', 'habits', 'ticks', 'learnMode', 'doneAct', 'plan', 'lessons', 'learnIntro', 'cheer'];
 
 const Label = ({ t }) => <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>{t}</Text>;
-const Row = ({ icon, title, sub, onPress, crown }) => (
+const Row = ({ icon, iconNode, title, sub, onPress, crown }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-    <Ionicons name={icon} size={24} color={G} />
+    {iconNode || <Ionicons name={icon} size={24} color={G} />}
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{title}</Text>
@@ -121,8 +123,9 @@ export default function More({ st, update, goTime }) {
         <Label t="TEMPLATES" />
         <Row icon="albums-outline" title="Templates" sub={(st.received || []).length ? (st.received || []).length + ' received to add, plus starter plans' : 'Received, learned from you and starter plans'} onPress={() => setPage('templates')} />
         <Label t="ACCOUNT" />
-        <Row icon="person-circle-outline" title="Account and sharing" sub={user ? user.email : 'Sign in, share, join and Plus'} onPress={() => setPage('account')} />
+        <Row iconNode={<Avatar size={32} />} title="Account and sharing" sub={user ? user.email : 'Sign in, share, join and Plus'} onPress={() => setPage('account')} />
         <Label t="LEARN" />
+        <Row icon="school-outline" title="Learning mode" crown={!st.plus} sub={st.learnMode ? 'On. Reminders are paused' : 'Tick items yourself, with coaching and marks'} onPress={() => setPage('learning')} />
         <Row icon="school-outline" title="Learn time management" sub="Short lessons to plan better" onPress={() => setPage('learn')} />
         <Label t="HELP" />
         <Row icon="help-circle-outline" title="Help" sub="How to use TimeTimer, support and privacy" onPress={() => setPage('help')} />
@@ -132,6 +135,9 @@ export default function More({ st, update, goTime }) {
       <Templates visible={page === 'templates'} onClose={close} st={st} update={update} goTime={goTime} />
       <Page visible={page === 'account'} title="Account and sharing" onClose={close}>
         <AccountRows st={st} update={update} goTime={goTime} />
+      </Page>
+      <Page visible={page === 'learning'} title="Learning mode" onClose={close}>
+        <Learning st={st} update={update} />
       </Page>
       <Page visible={page === 'learn'} title="Learn time management" onClose={close}>
         <Lessons st={st} update={update} />

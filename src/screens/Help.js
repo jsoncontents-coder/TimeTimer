@@ -6,7 +6,7 @@ const CARDS = [
   ['calendar-outline', 'Add an activity', 'In the Timetable tab, tap + to add an activity with a start time, an optional end time, a repeat and optional steps.'],
   ['checkbox-outline', 'Add a task', 'In the Tasks tab, type a task. Tap "Set a reminder" to give it a date and time, and add steps if you like.'],
   ['notifications-outline', 'Reminders', 'Reminders can open a full-screen alarm with snooze, or arrive as a normal notification. Choose in Settings.'],
-  ['school-outline', 'Learning mode', 'Turn it on in Settings. You get coaching tips while you plan, tick each item when you finish it, and see your mark for the day.'],
+  ['school-outline', 'Learning mode', 'Turn it on in More. You get coaching tips while you plan, tick each item when you finish it, and see your mark for the day.'],
   ['cloud-upload-outline', 'Back up your data', 'In the More tab, tap Back up my data and send the text to yourself. Paste it into Restore to get everything back.'],
   ['apps-outline', 'Home screen widget', 'Long-press your home screen, open Widgets, and add "TimeTimer next task". Resize it and pick its color in Settings.'],
 ];
