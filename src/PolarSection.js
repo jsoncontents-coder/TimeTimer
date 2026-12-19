@@ -42,7 +42,7 @@ export default function PolarSection({ st, solo }) {
   if (st.plusPolar) {
     return (
       <View style={{ margin: 16, marginTop: 4, alignItems: 'center' }}>
-        {solo && <Text style={{ fontSize: 22, fontWeight: '800', color: INK, marginBottom: 14 }}>You have TimeTimer Plus</Text>}
+        {solo && <Text style={{ fontSize: 22, fontWeight: '800', color: INK, marginBottom: 14 }}>You have TimerScheduler Plus</Text>}
         <Pressable disabled={!!busy} onPress={() => run('portal', polarPortal)} style={{ padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
           {busy === 'portal' ? <ActivityIndicator color={G} /> : <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage subscription</Text>}
         </Pressable>

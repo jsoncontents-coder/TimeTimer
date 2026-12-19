@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TimeTimer",
+    "name": "TimerScheduler",
     "slug": "tt",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -30,7 +30,7 @@
       "@react-native-google-signin/google-signin",
       "expo-font",
       "expo-sharing",
-      ["expo-image-picker", { "photosPermission": "TimeTimer uses your photos so you can choose a profile picture.", "cameraPermission": "TimeTimer uses the camera so you can take a profile picture.", "microphonePermission": false }]
+      ["expo-image-picker", { "photosPermission": "TimerScheduler uses your photos so you can choose a profile picture.", "cameraPermission": "TimerScheduler uses the camera so you can take a profile picture.", "microphonePermission": false }]
     ],
     "extra": {
       "eas": {

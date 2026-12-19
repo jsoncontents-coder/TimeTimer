@@ -24,7 +24,7 @@ export default function PrivacyRow() {
             <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>Privacy policy</Text>
           </View>
           <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }}>
-            <Text style={{ fontSize: 22, fontWeight: '800', color: '#1C2421' }}>TimeTimer Privacy Policy</Text>
+            <Text style={{ fontSize: 22, fontWeight: '800', color: '#1C2421' }}>TimerScheduler Privacy Policy</Text>
             <Text style={{ fontSize: 13, color: '#7A8580', marginTop: 4, marginBottom: 8 }}>{'Effective ' + policy.date}</Text>
             {policy.sections.map((s, i) => (
               <View key={i} style={{ marginTop: 16 }}>

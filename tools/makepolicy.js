@@ -13,7 +13,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TimeTimer Privacy Policy</title>
+<title>TimerScheduler Privacy Policy</title>
 <style>
   :root { --bg: #f2f4f3; --card: #ffffff; --ink: #1c2421; --muted: #7a8580; --accent: #00c16e; }
   @media (prefers-color-scheme: dark) { :root { --bg: #0e1512; --card: #17211c; --ink: #e8efeb; --muted: #93a099; } }
@@ -30,10 +30,10 @@ const html = `<!DOCTYPE html>
 </style>
 </head>
 <body>
-<header><h1>TimeTimer Privacy Policy</h1><p>Effective ${esc(p.date)}</p></header>
+<header><h1>TimerScheduler Privacy Policy</h1><p>Effective ${esc(p.date)}</p></header>
 <main><section>
 ${body}</section></main>
-<footer>TimeTimer by ${esc(p.developer)}</footer>
+<footer>TimerScheduler by ${esc(p.developer)}</footer>
 </body>
 </html>
 `;

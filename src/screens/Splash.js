@@ -15,7 +15,7 @@ export default function Splash({ onDone }) {
   return (
     <View style={s.root}>
       <View style={s.icon}><Ionicons name="stopwatch" size={60} color="#fff" /></View>
-      <Text style={s.app}>TimeTimer</Text>
+      <Text style={s.app}>TimerScheduler</Text>
       <Text style={s.brand}>Hyspa</Text>
       <View style={s.logo}>
         <Image source={logo} style={[s.img, { opacity: 0.35 }]} resizeMode="contain" />

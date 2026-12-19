@@ -73,7 +73,7 @@ export function PlusModal({ visible, onClose, st }) {
     body = (
       <View style={{ padding: 16, alignItems: 'center' }}>
         <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center', marginTop: 16 }}><Ionicons name="checkmark-circle" size={52} color={G} /></View>
-        <Text style={{ fontSize: 24, fontWeight: '800', color: INK, marginTop: 14 }}>You have TimeTimer Plus</Text>
+        <Text style={{ fontSize: 24, fontWeight: '800', color: INK, marginTop: 14 }}>You have TimerScheduler Plus</Text>
         <Text style={{ fontSize: 15, color: MUTED, textAlign: 'center', marginTop: 8 }}>Thank you for supporting the app.</Text>
         <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions')} style={{ marginTop: 22, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
           <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage or cancel subscription</Text>
@@ -85,7 +85,7 @@ export function PlusModal({ visible, onClose, st }) {
       <View style={{ padding: 16 }}>
         <View style={{ alignItems: 'center', marginTop: 8 }}>
           <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: G, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="star" size={38} color="#fff" /></View>
-          <Text style={{ fontSize: 26, fontWeight: '800', color: INK, marginTop: 12 }}>TimeTimer Plus</Text>
+          <Text style={{ fontSize: 26, fontWeight: '800', color: INK, marginTop: 12 }}>TimerScheduler Plus</Text>
           <Text style={{ fontSize: 15, color: MUTED, marginTop: 4 }}>Go further with your plans</Text>
         </View>
         <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, marginTop: 18 }}>
@@ -128,7 +128,7 @@ export function PlusModal({ visible, onClose, st }) {
       <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
         <View style={{ backgroundColor: G, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="close" size={26} color="#fff" /></Pressable>
-          <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>TimeTimer Plus</Text>
+          <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>TimerScheduler Plus</Text>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
           {body}

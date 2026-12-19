@@ -13,7 +13,7 @@ export default function Learning({ st, update }) {
     if (!st.plus) return askUpgrade('feature', 'Learning mode');
     if (!v) return update({ learnMode: false });
     Alert.alert('Turn on Learning mode?',
-      'Reminders will be paused. TimeTimer will not ring or alert you when an activity or task starts. You tick the checkbox yourself when you finish each one, and the app gives you coaching and a mark for the day. You can turn it off at any time.',
+      'Reminders will be paused. TimerScheduler will not ring or alert you when an activity or task starts. You tick the checkbox yourself when you finish each one, and the app gives you coaching and a mark for the day. You can turn it off at any time.',
       [{ text: 'Cancel', style: 'cancel' }, { text: 'Turn on', onPress: () => update({ learnMode: true }) }]);
   };
   return (
@@ -33,9 +33,9 @@ export default function Learning({ st, update }) {
           <Switch value={!!st.learnMode} onValueChange={toggle} trackColor={{ false: '#D5DAD7', true: G }} thumbColor="#fff" />
         </View>
         <Text style={{ fontSize: 14, lineHeight: 21, color: '#4A5550', marginTop: 14 }}>
-          In Learning mode the app does not remind you. You are in charge: tick each activity and task yourself when you finish it. TimeTimer coaches you while you plan and gives you a mark for the day.
+          In Learning mode the app does not remind you. You are in charge: tick each activity and task yourself when you finish it. TimerScheduler coaches you while you plan and gives you a mark for the day.
         </Text>
-        {!st.plus && <Text style={{ fontSize: 13, lineHeight: 19, color: '#8A5200', marginTop: 10 }}>Learning mode is part of TimeTimer Plus.</Text>}
+        {!st.plus && <Text style={{ fontSize: 13, lineHeight: 19, color: '#8A5200', marginTop: 10 }}>Learning mode is part of TimerScheduler Plus.</Text>}
       </View>
       {!!st.learnMode && (
         <View style={{ backgroundColor: '#fff', borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

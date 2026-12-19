@@ -44,7 +44,7 @@ class AlarmActivity : Activity() {
     val green = Color.parseColor("#00C16E")
     val colorStr = i.getStringExtra("color") ?: ""
     val color = col(colorStr)
-    val title = i.getStringExtra("title") ?: "TimeTimer"
+    val title = i.getStringExtra("title") ?: "TimerScheduler"
     val body = i.getStringExtra("body") ?: ""
     val snooze = i.getIntExtra("snooze", 5)
     val type = i.getStringExtra("type") ?: ""
@@ -73,7 +73,7 @@ class AlarmActivity : Activity() {
 
     // top: app name and kind chip
     val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-    top.addView(label("TIMETIMER", 13f, Color.WHITE, true).apply { letterSpacing = 0.2f })
+    top.addView(label("TIMERSCHEDULER", 13f, Color.WHITE, true).apply { letterSpacing = 0.2f })
     if (kind.isNotEmpty()) {
       top.addView(label(kind.uppercase(), 11f, Color.WHITE, true).apply {
         letterSpacing = 0.1f

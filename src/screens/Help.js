@@ -8,7 +8,7 @@ const CARDS = [
   ['notifications-outline', 'Reminders', 'Reminders can open a full-screen alarm with snooze, or arrive as a normal notification. Choose in Settings.'],
   ['school-outline', 'Learning mode', 'Turn it on in More. You get coaching tips while you plan, tick each item when you finish it, and see your mark for the day.'],
   ['cloud-upload-outline', 'Back up your data', 'In the More tab, tap Back up my data and send the text to yourself. Paste it into Restore to get everything back.'],
-  ['apps-outline', 'Home screen widget', 'Long-press your home screen, open Widgets, and add "TimeTimer next task". Resize it and pick its color in Settings.'],
+  ['apps-outline', 'Home screen widget', 'Long-press your home screen, open Widgets, and add "TimerScheduler next task". Resize it and pick its color in Settings.'],
 ];
 
 export function HelpCards() {

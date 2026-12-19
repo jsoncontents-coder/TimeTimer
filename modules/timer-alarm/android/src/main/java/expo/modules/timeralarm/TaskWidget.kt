@@ -116,11 +116,11 @@ class TaskWidget : AppWidgetProvider() {
         }
         if (!enabled) {
           rv.setTextViewText(R.id.tt_title, "Hidden")
-          rv.setTextViewText(R.id.tt_when, "Turn it on in TimeTimer settings")
+          rv.setTextViewText(R.id.tt_when, "Turn it on in TimerScheduler settings")
           rv.setViewVisibility(R.id.tt_count, View.GONE)
         } else if (title == null) {
           rv.setTextViewText(R.id.tt_title, if (content == "activity") "No upcoming activities" else if (content == "both") "Nothing coming up" else "No upcoming tasks")
-          rv.setTextViewText(R.id.tt_when, "Add one in TimeTimer")
+          rv.setTextViewText(R.id.tt_when, "Add one in TimerScheduler")
           rv.setViewVisibility(R.id.tt_count, View.GONE)
         } else {
           rv.setTextViewText(R.id.tt_title, title)

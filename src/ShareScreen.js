@@ -80,7 +80,7 @@ export function ShareModal({ visible, onClose, st, update }) {
     setBusy(false);
   };
   const send = () => Share.share({
-    message: 'Join my timetable "' + (st.title || 'My timetable') + '" on TimeTimer. Open TimeTimer, go to More, tap "Join a timetable" and enter this code: ' + code + '\nGet the app: ' + APP_LINK,
+    message: 'Join my timetable "' + (st.title || 'My timetable') + '" on TimerScheduler. Open TimerScheduler, go to More, tap "Join a timetable" and enter this code: ' + code + '\nGet the app: ' + APP_LINK,
   }).catch(() => {});
   const stop = () => Alert.alert('Stop sharing?', 'The code will stop working. People who already added your timetable keep their copy.', [
     { text: 'Cancel', style: 'cancel' },

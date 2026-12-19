@@ -15,7 +15,7 @@
     </receiver>
     <service android:name="expo.modules.timeralarm.AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     <activity android:name="expo.modules.timeralarm.AlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
-    <receiver android:name="expo.modules.timeralarm.TaskWidget" android:exported="true" android:label="TimeTimer next task">
+    <receiver android:name="expo.modules.timeralarm.TaskWidget" android:exported="true" android:label="TimerScheduler next task">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>

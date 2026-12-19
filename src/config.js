@@ -12,7 +12,7 @@ export const FIREBASE = {
 };
 
 // Firebase console -> Authentication -> Sign-in method -> Google -> Web SDK configuration -> Web client ID
-export const GOOGLE_WEB_CLIENT_ID = '';
+export const GOOGLE_WEB_CLIENT_ID = '160199407472-eaurinpd3bf3p5kehnlmq3in5ets1fg6.apps.googleusercontent.com';
 
 // RevenueCat dashboard -> Project settings -> API keys -> Google Play public key (starts with goog_)
 export const REVENUECAT_ANDROID_KEY = '';

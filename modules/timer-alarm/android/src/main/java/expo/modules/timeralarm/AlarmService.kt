@@ -66,7 +66,7 @@ class AlarmService : Service() {
   }
 
   override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
-    val title = i?.getStringExtra("title") ?: "TimeTimer"
+    val title = i?.getStringExtra("title") ?: "TimerScheduler"
     val body = i?.getStringExtra("body") ?: ""
     val mode = i?.getStringExtra("mode") ?: "both"
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

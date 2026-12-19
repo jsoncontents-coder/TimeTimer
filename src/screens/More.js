@@ -45,14 +45,14 @@ export default function More({ st, update, goTime }) {
   const backup = () => {
     const data = {};
     KEYS.forEach((k) => { if (k in st) data[k] = st[k]; });
-    Share.share({ title: 'TimeTimer backup', message: JSON.stringify({ app: 'TimeTimer', v: 1, data }) }).catch(() => {});
+    Share.share({ title: 'TimerScheduler backup', message: JSON.stringify({ app: 'TimerScheduler', v: 1, data }) }).catch(() => {});
   };
   const restore = () => {
     try {
       const t = raw.trim();
       const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
       const d = j.data;
-      if (j.app !== 'TimeTimer' || !d || !Array.isArray(d.classes) || !Array.isArray(d.tasks)) throw new Error('bad');
+      if ((j.app !== 'TimeTimer' && j.app !== 'TimerScheduler') || !d || !Array.isArray(d.classes) || !Array.isArray(d.tasks)) throw new Error('bad');
       Alert.alert('Restore backup?', `This replaces your current data with ${d.classes.length} activities and ${d.tasks.length} tasks.`, [
         { text: 'Restore', style: 'destructive', onPress: () => {
           const p = {};
@@ -64,7 +64,7 @@ export default function More({ st, update, goTime }) {
         { text: 'Cancel', style: 'cancel' },
       ]);
     } catch {
-      setErr('That is not a valid TimeTimer backup. Copy the whole backup text and paste it here.');
+      setErr('That is not a valid TimerScheduler backup. Copy the whole backup text and paste it here.');
     }
   };
 
@@ -128,8 +128,8 @@ export default function More({ st, update, goTime }) {
         <Row icon="school-outline" title="Learning mode" crown={!st.plus} sub={st.learnMode ? 'On. Reminders are paused' : 'Tick items yourself, with coaching and marks'} onPress={() => setPage('learning')} />
         <Row icon="school-outline" title="Learn time management" sub="Short lessons to plan better" onPress={() => setPage('learn')} />
         <Label t="HELP" />
-        <Row icon="help-circle-outline" title="Help" sub="How to use TimeTimer, support and privacy" onPress={() => setPage('help')} />
-        <Text style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 16 }}>TimeTimer</Text>
+        <Row icon="help-circle-outline" title="Help" sub="How to use TimerScheduler, support and privacy" onPress={() => setPage('help')} />
+        <Text style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 16 }}>TimerScheduler</Text>
       </ScrollView>
 
       <Templates visible={page === 'templates'} onClose={close} st={st} update={update} goTime={goTime} />
@@ -145,8 +145,8 @@ export default function More({ st, update, goTime }) {
       <Page visible={page === 'help'} title="Help" onClose={close}>
         <HelpCards />
         <Label t="SUPPORT" />
-        <Row icon="mail-outline" title="Contact support" sub="Questions or problems" onPress={() => mail('TimeTimer support')} />
-        <Row icon="flash-outline" title="Priority support" crown={!st.plus} sub="Faster replies for Plus members" onPress={() => (st.plus ? mail('[Plus] TimeTimer priority support') : askUpgrade('feature', 'Priority support'))} />
+        <Row icon="mail-outline" title="Contact support" sub="Questions or problems" onPress={() => mail('TimerScheduler support')} />
+        <Row icon="flash-outline" title="Priority support" crown={!st.plus} sub="Faster replies for Plus members" onPress={() => (st.plus ? mail('[Plus] TimerScheduler priority support') : askUpgrade('feature', 'Priority support'))} />
         <PrivacyRow />
       </Page>
 

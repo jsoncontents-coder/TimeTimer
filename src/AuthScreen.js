@@ -49,7 +49,7 @@ export function AuthPanel({ title, sub, onDone, onSkip }) {
 
       {!configured ? (
         <View style={{ backgroundColor: '#FFF3E0', borderRadius: 14, padding: 14, marginBottom: 14 }}>
-          <Text style={{ color: '#8A5200', fontSize: 14, lineHeight: 20 }}>Accounts are not set up in this build yet. You can keep using TimeTimer without one.</Text>
+          <Text style={{ color: '#8A5200', fontSize: 14, lineHeight: 20 }}>Accounts are not set up in this build yet. You can keep using TimerScheduler without one.</Text>
         </View>
       ) : (
         <>
@@ -102,7 +102,7 @@ export function AuthGate({ st, update, ready }) {
       <View style={{ flex: 1, backgroundColor: '#fff' }}>
         <ScrollView keyboardShouldPersistTaps="handled">
           <AuthPanel
-            title="Welcome to TimeTimer"
+            title="Welcome to TimerScheduler"
             sub="Create a free account to share timetables and keep your purchases safe. Or continue without one and use everything else."
             onDone={close}
             onSkip={close}

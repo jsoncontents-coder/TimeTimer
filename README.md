@@ -1,4 +1,4 @@
-# TimeTimer (by Hyspa)
+# TimerScheduler (by Hyspa)
 
 React Native (Expo) app with a small native Android module for alarms, the home screen widget and permission helpers.
 

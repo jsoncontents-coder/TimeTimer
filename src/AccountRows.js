@@ -57,7 +57,7 @@ export default function AccountRows({ st, update, goTime }) {
       <Row icon="person-circle-outline" title={user ? (user.displayName || user.email) : 'Sign in or create an account'} sub={user ? user.email : 'Needed to share timetables and to subscribe'} onPress={() => (user ? null : setM('auth'))} />
       <Row icon="share-social-outline" title="Share my timetable" crown={!st.plus} sub={st.shareCode ? 'Code: ' + st.shareCode : 'Send your timetable to a friend'} onPress={() => (!st.plus && !st.shareCode ? askUpgrade('feature', 'Sharing your timetable') : setM('share'))} />
       <Row icon="enter-outline" title="Join a timetable" sub="Enter a code a friend sent you" onPress={() => setM('join')} />
-      <Row icon="star-outline" title="TimeTimer Plus" sub={st.plus ? 'Active' : 'Unlock more features'} onPress={() => setM('plus')} />
+      <Row icon="star-outline" title="TimerScheduler Plus" sub={st.plus ? 'Active' : 'Unlock more features'} onPress={() => setM('plus')} />
       {user && <Row icon="log-out-outline" title="Sign out" onPress={out} />}
       {user && <Row icon="trash-outline" title="Delete my account" sub="Removes your account and shared timetable" onPress={del} danger />}
 

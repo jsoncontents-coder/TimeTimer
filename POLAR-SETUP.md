@@ -33,7 +33,7 @@ Open Firestore -> Rules and paste the new `firestore.rules` (it adds a read-only
 ## 4. App
 1. In `eas.json`, profile `direct`, replace `https://YOUR-BACKEND.onrender.com` with your real backend URL.
 2. Build: `npx eas-cli build -p android --profile direct`
-3. Install the APK, create an account, open More -> TimeTimer Plus. You should see "Or pay by card online".
+3. Install the APK, create an account, open More -> TimerScheduler Plus. You should see "Or pay by card online".
 4. Sandbox test: pay with Polar's sandbox test card, return to the app. Plus turns on within a minute.
 
 ## 5. Going live

@@ -144,7 +144,7 @@ export default function Settings({ st, update }) {
           <Ionicons name="flash-outline" size={20} color={G} />
           <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
         </Pressable>
-        <Text style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }}>TimeTimer by Hyspa</Text>
+        <Text style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }}>TimerScheduler by Hyspa</Text>
       </ScrollView>
 
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>

@@ -14,8 +14,8 @@ export default function UpgradeHost({ st }) {
   const title = limit ? 'Free limit reached' : 'Plus feature';
   const text = note
     ? (note.prefix ? note.prefix + ' ' : '') + (limit
-      ? 'You have reached the free limit of ' + FREE_LIMIT + ' ' + note.what + '. Upgrade to TimeTimer Plus for unlimited activities and tasks.'
-      : note.what + ' is a Plus feature. Upgrade to TimeTimer Plus to unlock it.')
+      ? 'You have reached the free limit of ' + FREE_LIMIT + ' ' + note.what + '. Upgrade to TimerScheduler Plus for unlimited activities and tasks.'
+      : note.what + ' is a Plus feature. Upgrade to TimerScheduler Plus to unlock it.')
     : '';
   const upgrade = () => { setNote(null); setTimeout(() => setPlus(true), 250); };
 
