@@ -40,6 +40,21 @@ class AlarmService : Service() {
       val cur = am.getStreamVolume(AudioManager.STREAM_ALARM)
       if (cur < max * 6 / 10) { oldVol = cur; am.setStreamVolume(AudioManager.STREAM_ALARM, max * 7 / 10, 0) }
     } catch (_: Exception) {}
+    val custom = CustomSound.file(this)
+    if (custom.exists() && custom.length() > 0) {
+      val cp = MediaPlayer()
+      try {
+        cp.setAudioAttributes(attrs())
+        cp.setDataSource(custom.absolutePath)
+        cp.isLooping = true
+        cp.prepare()
+        cp.start()
+        player = cp
+        return
+      } catch (_: Exception) {
+        try { cp.release() } catch (_: Exception) {}
+      }
+    }
     val uris = listOfNotNull(
       RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
       RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, G } from '../ui';
 import { testReminder } from '../alarms';
 import { askOne, readStatus } from '../PermissionGate';
 import { askUpgrade, Crown } from '../plus';
+import { applySound, clearAlarmSound, pickSoundFile, previewSound, stopPreview } from '../sound';
+import Page from './Page';
 
 const INK = '#1C2421';
 const MUTED = '#7A8580';
@@ -54,13 +56,6 @@ const SwitchRow = ({ icon, color, title, sub, value, onChange }) => (
     <Switch value={value} onValueChange={onChange} trackColor={{ false: '#D5DAD8', true: G }} thumbColor="#fff" />
   </View>
 );
-const InfoRow = ({ icon, color, title, value }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
-    <Tile icon={icon} color={color} />
-    <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
-    <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{value}</Text>
-  </View>
-);
 const PermRow = ({ icon, title, ok, onPress }) => (
   <Pressable onPress={onPress} android_ripple={{ color: '#E6F9F0' }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
     <Tile icon={icon} color="#3B82F6" />
@@ -84,6 +79,8 @@ const OptRow = ({ label, sub, selected, onPress }) => (
 
 export default function Settings({ st, update }) {
   const [sheet, setSheet] = useState(null);
+  const [rem, setRem] = useState(false);
+  const [snd, setSnd] = useState(null);
   const [perm, setPerm] = useState({ notif: true, exact: true, fullScreen: true, battery: true });
   const refresh = useCallback(() => { readStatus().then(setPerm).catch(() => {}); }, []);
   useEffect(() => {
@@ -95,10 +92,45 @@ export default function Settings({ st, update }) {
   const pick = (key, icon, color) => <NavRow icon={icon} color={color} title={PICKS[key].title} value={labelOf(key, st)} onPress={() => setSheet(key)} />;
   const wcolor = WCOLORS.find((c) => c[0] === (st.widgetTheme ?? 'green')) || WCOLORS[0];
   const P = sheet && PICKS[sheet];
+  const chooseSound = () => {
+    if (!st.plus) return askUpgrade('feature', 'Your own alarm sound');
+    Alert.alert('Alarm sound', st.soundName ? 'Current: ' + st.soundName : 'Using the phone default sound.', [
+      { text: 'Choose from my phone', onPress: async () => { try { const f = await pickSoundFile(); if (f) { setSnd(f); previewSound(f.uri); } } catch (e) { Alert.alert('Could not open that file', 'Choose a different audio file.'); } } },
+      ...(st.soundName ? [{ text: 'Use phone default', onPress: () => { clearAlarmSound(); update({ soundName: null }); } }] : []),
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+  const closeSnd = () => { stopPreview(); setSnd(null); };
+  const useSnd = () => {
+    stopPreview();
+    if (!applySound(snd.uri)) return Alert.alert('Could not use that sound', 'Choose a different audio file.');
+    update({ soundName: snd.name });
+    setSnd(null);
+  };
   return (
     <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
       <Header title="Settings" />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        <Card>
+          <NavRow icon="notifications-outline" color={G} title="Reminders" value={st.learnMode ? 'Paused' : on ? 'On' : 'Off'} onPress={() => setRem(true)} />
+        </Card>
+
+        <Head t="DISPLAY" />
+        <Card>
+          {pick('time', 'time-outline', '#3B82F6')}<Sep />
+          <SwitchRow icon="list-outline" color="#00C16E" title="Show next task" sub="On the Today tab and the widget" value={st.showNextTask !== false} onChange={(v) => update({ showNextTask: v })} />
+        </Card>
+
+        <Head t="HOME SCREEN WIDGET" />
+        <Card>
+          <NavRow icon="color-palette-outline" color={wcolor[2]} title="Widget color" value={wcolor[1]} onPress={() => setSheet('wcolor')} /><Sep />
+          {pick('wshows', 'apps-outline', '#9C6ADE')}
+        </Card>
+
+        <Text style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }}>TimerScheduler by Hyspa</Text>
+      </ScrollView>
+
+      <Page visible={rem} title="Reminders" onClose={() => setRem(false)}>
         <View style={{ backgroundColor: G, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={on ? 'notifications' : 'notifications-off'} size={26} color="#fff" />
@@ -115,21 +147,10 @@ export default function Settings({ st, update }) {
           {pick('lead', 'alarm-outline', '#00C16E')}<Sep />
           {pick('snooze', 'moon-outline', '#9C6ADE')}<Sep />
           {pick('mode', 'volume-high-outline', '#F0A030')}<Sep />
+          <NavRow icon="musical-notes-outline" color="#F0A030" title="Alarm sound" value={st.plus ? (st.soundName || 'Phone default') : 'Plus'} onPress={chooseSound} /><Sep />
           {pick('cstyle', 'calendar-outline', '#3B82F6')}<Sep />
           {pick('tstyle', 'checkbox-outline', '#E5617A')}<Sep />
           <SwitchRow icon="timer-outline" color="#00C16E" title="Notify when a time is over" sub="A banner when an activity or task ends" value={st.notifyEnd !== false} onChange={(v) => update({ notifyEnd: v })} />
-        </Card>
-
-        <Head t="DISPLAY" />
-        <Card>
-          {pick('time', 'time-outline', '#3B82F6')}<Sep />
-          <SwitchRow icon="list-outline" color="#00C16E" title="Show next task" sub="On the Today tab and the widget" value={st.showNextTask !== false} onChange={(v) => update({ showNextTask: v })} />
-        </Card>
-
-        <Head t="HOME SCREEN WIDGET" />
-        <Card>
-          <NavRow icon="color-palette-outline" color={wcolor[2]} title="Widget color" value={wcolor[1]} onPress={() => setSheet('wcolor')} /><Sep />
-          {pick('wshows', 'apps-outline', '#9C6ADE')}
         </Card>
 
         <Head t="PERMISSIONS" />
@@ -144,8 +165,26 @@ export default function Settings({ st, update }) {
           <Ionicons name="flash-outline" size={20} color={G} />
           <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
         </Pressable>
-        <Text style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }}>TimerScheduler by Hyspa</Text>
-      </ScrollView>
+      </Page>
+
+      <Modal visible={!!snd} transparent animationType="fade" onRequestClose={closeSnd}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 22 }}>
+            <Text style={{ fontSize: 20, fontWeight: '800', color: INK }}>Listen first</Text>
+            <Text numberOfLines={2} style={{ fontSize: 15, color: MUTED, marginTop: 8 }}>{snd ? snd.name : ''}</Text>
+            <Text style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>The preview uses your media volume.</Text>
+            <Pressable onPress={() => snd && previewSound(snd.uri)} style={{ marginTop: 18, padding: 13, borderRadius: 14, borderWidth: 1.5, borderColor: G, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+              <Ionicons name="play" size={18} color={G} /><Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Play again</Text>
+            </Pressable>
+            <Pressable onPress={useSnd} style={{ marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Use this sound</Text>
+            </Pressable>
+            <Pressable onPress={closeSnd} style={{ padding: 14, alignItems: 'center' }}>
+              <Text style={{ color: MUTED, fontWeight: '700', fontSize: 15 }}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={() => setSheet(null)}>
@@ -163,7 +202,7 @@ export default function Settings({ st, update }) {
                         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}>
                           {sel && <Ionicons name="checkmark" size={22} color="#fff" />}
                         </View>
-                       {k !== 'green' && !st.plus && <View style={{ position: 'absolute', top: -6, right: -6, backgroundColor: '#fff', borderRadius: 10, padding: 2 }}><Crown size={14} /></View>}
+                        {k !== 'green' && !st.plus && <View style={{ position: 'absolute', top: -6, right: -6, backgroundColor: '#fff', borderRadius: 10, padding: 2 }}><Crown size={14} /></View>}
                       </Pressable>
                     );
                   })}

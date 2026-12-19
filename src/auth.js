@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   sendPasswordResetEmail, signOut, GoogleAuthProvider, signInWithCredential, deleteUser,
+  updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail, linkWithCredential,
 } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
@@ -25,7 +26,9 @@ export function AuthProvider({ children }) {
 }
 
 const MESSAGES = {
-  'auth/invalid-credential': 'Wrong email or password.',
+  'auth/invalid-credential': 'Wrong email or password. If you signed up with Google, use Continue with Google, then set a password in your profile.',
+  'auth/provider-already-linked': 'This account already has a password.',
+  'auth/credential-already-in-use': 'That email is already used by another account.',
   'auth/wrong-password': 'Wrong email or password.',
   'auth/user-not-found': 'No account with that email. Try creating one.',
   'auth/email-already-in-use': 'That email already has an account. Try logging in.',
@@ -37,18 +40,35 @@ const MESSAGES = {
 };
 
 export const authApi = {
-  nice: (e) => (e && e.message === 'google' ? 'Google sign-in did not work (' + e.detail + '). Please use email for now, or tell support this code.' : MESSAGES[e && e.code] || 'Something went wrong. Please try again.'),
+  nice: (e) => (e && e.message === 'google' ? 'Google sign-in is not available right now. Please sign in with your email instead.' : MESSAGES[e && e.code] || 'Something went wrong. Please try again.'),
 
   signUp: async (email, password, name) => {
-    const c = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    const c = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
     if (name && name.trim()) await updateProfile(c.user, { displayName: name.trim() });
     return c.user;
   },
 
-  signIn: async (email, password) => (await signInWithEmailAndPassword(auth, email.trim(), password)).user,
+  signIn: async (email, password) => (await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password)).user,
+
+  hasPassword: (u) => !!u && (u.providerData || []).some((p) => p.providerId === 'password'),
+  updateName: async (name) => { await updateProfile(auth.currentUser, { displayName: name.trim() }); },
+  changePassword: async (current, next) => {
+    const u = auth.currentUser;
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, current));
+    await updatePassword(u, next);
+  },
+  setPassword: async (next) => {
+    const u = auth.currentUser;
+    await linkWithCredential(u, EmailAuthProvider.credential(u.email, next));
+  },
+  changeEmail: async (current, email) => {
+    const u = auth.currentUser;
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, current));
+    await verifyBeforeUpdateEmail(u, email.trim().toLowerCase());
+  },
 
   google: async () => {
-    const fail = (detail) => { const err = new Error('google'); err.detail = detail; return err; };
+    const fail = (detail) => { console.log('Google sign-in:', detail); const err = new Error('google'); err.detail = detail; return err; };
     if (!GOOGLE_WEB_CLIENT_ID) throw fail('the Web client ID is empty in config.js');
     let res;
     try {
@@ -68,7 +88,7 @@ export const authApi = {
     }
   },
 
-  reset: (email) => sendPasswordResetEmail(auth, email.trim()),
+  reset: (email) => sendPasswordResetEmail(auth, email.trim().toLowerCase()),
 
   signOut: async () => {
     try { await GoogleSignin.signOut(); } catch (e) {}

@@ -26,8 +26,9 @@ const fresh = (date) => {
 export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
   const [f, setF] = useState(fresh(date));
   const [err, setErr] = useState('');
+  const [showColors, setShowColors] = useState(false);
   useEffect(() => {
-    if (visible) { setF(edit ? { ...edit, steps: edit.steps || [], end: edit.noEnd ? '' : edit.end === '24:00' ? '00:00' : edit.end } : fresh(date)); setErr(''); }
+    if (visible) { setF(edit ? { ...edit, steps: edit.steps || [], end: edit.noEnd ? '' : edit.end === '24:00' ? '00:00' : edit.end } : fresh(date)); setErr(''); setShowColors(false); }
   }, [visible]);
   const set = (k) => (v) => { setF({ ...f, [k]: v }); setErr(''); };
   const save = () => {
@@ -88,12 +89,18 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
             </Pressable>
           ))}
         </View>
-        <Text style={[s.label, { marginTop: 14 }]}>Color</Text>
-        <View style={s.row}>
-          {COLORS.map((c) => (
-            <Pressable key={c} onPress={() => set('color')(c)} style={[s.swatch, { backgroundColor: c }, f.color === c && s.picked]} />
-          ))}
-        </View>
+        <Pressable onPress={() => setShowColors((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, marginBottom: 6 }}>
+          <Text style={[s.label, { marginBottom: 0 }]}>Color</Text>
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: f.color }} />
+          <Text style={{ marginLeft: 'auto', color: '#00C16E', fontWeight: '600' }}>{showColors ? 'Hide colors' : 'Change color'}</Text>
+        </Pressable>
+        {showColors && (
+          <View style={s.row}>
+            {COLORS.map((c) => (
+              <Pressable key={c} onPress={() => set('color')(c)} style={[s.swatch, { backgroundColor: c }, f.color === c && s.picked]} />
+            ))}
+          </View>
+        )}
         {!!err && <Text style={s.err}>{err}</Text>}
         <View style={[s.row, { marginTop: 24 }]}>
           <Pressable style={[s.btn, { backgroundColor: '#E5E5E5' }]} onPress={onClose}><Text>Cancel</Text></Pressable>

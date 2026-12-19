@@ -27,7 +27,7 @@ const useAvatar = () => {
 };
 
 // size: circle size. editable: show the + button and let people change the picture.
-export default function Avatar({ size = 72, editable = false }) {
+export default function Avatar({ size = 72, editable = false, onPress }) {
   const img = useAvatar();
   const [sheet, setSheet] = useState(false);
   const [bad, setBad] = useState(false);
@@ -59,11 +59,11 @@ export default function Avatar({ size = 72, editable = false }) {
 
   return (
     <View style={{ width: size, height: size }}>
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <Pressable disabled={!onPress} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
         {img && !bad
           ? <Image source={{ uri: img }} onError={() => setBad(true)} style={{ width: size, height: size }} />
           : <Ionicons name="person" size={size * 0.55} color={G} />}
-      </View>
+      </Pressable>
       {editable && (
         <>
           <Pressable onPress={() => setSheet(true)} hitSlop={8} accessibilityLabel="Change profile picture"

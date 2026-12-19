@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from './auth';
 import { AuthPanel } from './AuthScreen';
@@ -11,114 +11,155 @@ const G = '#00C16E';
 const INK = '#1C2421';
 const MUTED = '#7A8580';
 
-// Only list features that really exist in this version. Add a line when you ship a new Plus feature.
 export const PLUS_FEATURES = [
-  ['infinite-outline', 'Unlimited activities and tasks', 'Free plans are limited to 15 activities and 15 tasks.'],
-  ['share-social-outline', 'Share your timetable', 'Create a code and send the activities and tasks you choose. Joining is always free.'],
-  ['color-palette-outline', 'Widget colors', 'Blue, purple, red and dark widget themes.'],
-  ['school-outline', 'Learning mode', 'Reminders pause while you tick each item yourself, with coaching and a daily mark.'],
-  ['cloud-upload-outline', 'Cloud backup', 'Save your plans to your account and restore them on any phone.'],
-  ['document-text-outline', 'Export as PDF', 'Share a neat PDF of your week.'],
+  ['infinite-outline', 'Unlimited activities and tasks', 'Free plans are limited to 15 of each.'],
+  ['share-social-outline', 'Share your timetable', 'Choose what to send. Joining is always free.'],
+  ['school-outline', 'Learning mode', 'Tick items yourself, with coaching and a daily mark.'],
+  ['cloud-upload-outline', 'Cloud backup', 'Restore your plans on any phone.'],
+  ['create-outline', 'Export and edit', 'Set your own colors, then save as PDF, Word or Excel.'],
+  ['musical-notes-outline', 'Your own alarm sound', 'Pick a sound from your phone.'],
+  ['color-palette-outline', 'Widget colors', 'Blue, purple, red and dark widgets.'],
+  ['stats-chart-outline', '30 days of results', 'See your marks and average for a month.'],
   ['headset-outline', 'Priority support', 'Your messages are answered first.'],
-  ['stats-chart-outline', '30 days of results history', 'See your marks and average for the last 30 days, not just 7.'],
 ];
 
-const label = (p) => (p.packageType === 'ANNUAL' ? 'Yearly' : p.packageType === 'MONTHLY' ? 'Monthly' : (p.product && p.product.title) || 'Plus');
-const per = (p) => (p.packageType === 'ANNUAL' ? 'per year' : p.packageType === 'MONTHLY' ? 'per month' : '');
+const money = (value, currency) => {
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value); }
+  catch (e) { return currency + ' ' + value.toFixed(2); }
+};
 
 export function PlusModal({ visible, onClose, st }) {
   const { user, configured } = useAuth();
   const [pkgs, setPkgs] = useState([]);
-  const [pick, setPick] = useState(null);
+  const [plan, setPlan] = useState('yearly');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
+  const hasPlay = billingReady();
+  const hasPolar = polarReady();
 
   useEffect(() => {
-    if (!visible || !user || !billingReady() || st.plus) return;
+    if (!visible || !user || !hasPlay || st.plus) return;
     setLoading(true);
     loadPackages()
-      .then((p) => { setPkgs(p); setPick((cur) => cur || (p.find((x) => x.packageType === 'ANNUAL') || p[0] || null)); })
+      .then(setPkgs)
       .catch(() => setMsg('Could not load prices. Check your internet.'))
       .finally(() => setLoading(false));
   }, [visible, user && user.uid, st.plus]);
 
+  const pkgOf = (key) => pkgs.find((p) => p.packageType === (key === 'yearly' ? 'ANNUAL' : 'MONTHLY'));
+  const monthly = pkgOf('monthly');
+  const yearly = pkgOf('yearly');
+  let perMonth = '$1.33';
+  let savings = 'Save $8.00';
+  if (monthly && yearly && monthly.product.price && yearly.product.price) {
+    const currency = yearly.product.currencyCode;
+    perMonth = money(yearly.product.price / 12, currency);
+    const difference = monthly.product.price * 12 - yearly.product.price;
+    savings = difference > 0 ? 'Save ' + money(difference, currency) : '';
+  }
+  const cards = [
+    { id: 'monthly', title: 'Monthly', price: monthly ? monthly.product.priceString : '$2.00', per: '/ month', note: 'Billed every month' },
+    { id: 'yearly', title: 'Yearly', price: yearly ? yearly.product.priceString : '$16.00', per: '/ year', note: "That's " + perMonth + ' a month', badge: savings },
+  ];
+  const chosen = pkgOf(plan);
+
   const subscribe = async () => {
-    if (!pick) return;
+    if (!chosen || busy) return;
     setBusy(true);
     setMsg('');
     try {
-      const ok = await buy(pick);
+      const ok = await buy(chosen);
       setMsg(ok ? 'Welcome to Plus!' : 'Purchase finished. It can take a moment to activate.');
     } catch (e) {
       if (!e || !e.userCancelled) setMsg('The purchase did not go through. You were not charged.');
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   };
   const doRestore = async () => {
+    if (busy) return;
     setBusy(true);
     setMsg('');
-    try { setMsg((await restore()) ? 'Plus restored.' : 'No active subscription found for this account.'); } catch (e) { setMsg('Could not restore right now.'); }
-    setBusy(false);
+    try { setMsg((await restore()) ? 'Plus restored.' : 'No active subscription found for this account.'); }
+    catch (e) { setMsg('Could not restore right now.'); }
+    finally { setBusy(false); }
   };
 
-  let body;
-  if (!billingReady()) {
-    body = polarReady()
-      ? (!configured || !user ? <AuthPanel title="Create an account to subscribe" sub="Your subscription follows your account, so you can restore it on any phone." onDone={() => {}} /> : null)
-      : <View style={{ margin: 16, backgroundColor: '#FFF3E0', borderRadius: 14, padding: 14 }}><Text style={{ color: '#8A5200', lineHeight: 20 }}>Purchases are not set up in this build yet.</Text></View>;
+  const features = (
+    <View style={{ backgroundColor: '#fff', borderRadius: 16, padding: 16, marginTop: 18, borderWidth: 1, borderColor: '#E8ECEA' }}>
+      <Text style={{ fontSize: 17, fontWeight: '800', color: INK, marginBottom: 12 }}>What's included</Text>
+      {PLUS_FEATURES.map(([icon, title, description]) => (
+        <View key={title} style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+          <Ionicons name="checkmark-circle" size={22} color={G} style={{ marginTop: 1 }} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{title}</Text>
+            <Text style={{ fontSize: 13, color: MUTED, marginTop: 1 }}>{description}</Text>
+          </View>
+          <Ionicons name={icon} size={20} color="#B5BDB9" />
+        </View>
+      ))}
+      <Text style={{ fontSize: 12, color: MUTED }}>More Plus features are added over time.</Text>
+    </View>
+  );
+
+  const planCards = (
+    <View style={{ marginTop: 18 }}>
+      <Text style={{ fontSize: 14, color: MUTED, marginBottom: 10 }}>Pick how you want to pay. Cancel any time from your account settings.</Text>
+      {loading ? <ActivityIndicator color={G} style={{ marginVertical: 20 }} /> : cards.map((card) => {
+        const selected = plan === card.id;
+        return (
+          <Pressable key={card.id} onPress={() => setPlan(card.id)} style={{ padding: 16, borderRadius: 16, marginBottom: 10, backgroundColor: selected ? '#E6F9F0' : '#fff', borderWidth: 2, borderColor: selected ? G : '#E8ECEA' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={{ flex: 1, fontSize: 17, fontWeight: '800', color: INK }}>{card.title}</Text>
+              {!!card.badge && <View style={{ backgroundColor: G, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{card.badge}</Text></View>}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 8 }}>
+              <Text style={{ fontSize: 28, fontWeight: '800', color: INK }}>{card.price}</Text>
+              <Text style={{ fontSize: 14, color: MUTED, marginLeft: 4 }}>{card.per}</Text>
+            </View>
+            <Text style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{card.note}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  let pay;
+  if (!hasPlay && !hasPolar) {
+    pay = <View style={{ marginTop: 18, backgroundColor: '#FFF3E0', borderRadius: 14, padding: 14 }}><Text style={{ color: '#8A5200', lineHeight: 20 }}>Purchases are not set up in this build yet.</Text></View>;
   } else if (!configured || !user) {
-    body = <AuthPanel title="Create an account to subscribe" sub="Your subscription follows your account, so you can restore it on any phone." onDone={() => {}} />;
+    pay = <View style={{ marginTop: 8 }}><AuthPanel title="Create an account to subscribe" sub="Your subscription follows your account, so you can restore it on any phone." onDone={() => {}} /></View>;
   } else if (st.plus) {
-    body = (
-      <View style={{ padding: 16, alignItems: 'center' }}>
-        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center', marginTop: 16 }}><Ionicons name="checkmark-circle" size={52} color={G} /></View>
-        <Text style={{ fontSize: 24, fontWeight: '800', color: INK, marginTop: 14 }}>You have TimerScheduler Plus</Text>
-        <Text style={{ fontSize: 15, color: MUTED, textAlign: 'center', marginTop: 8 }}>Thank you for supporting the app.</Text>
-        <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions')} style={{ marginTop: 22, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
-          <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage or cancel subscription</Text>
-        </Pressable>
+    pay = (
+      <View style={{ alignItems: 'center', marginTop: 18 }}>
+        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark-circle" size={52} color={G} /></View>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: INK, marginTop: 14 }}>You have TimerScheduler Plus</Text>
+        <Text style={{ fontSize: 15, color: MUTED, textAlign: 'center', marginTop: 6 }}>Thank you for supporting the app.</Text>
+        {!st.plusPolar && hasPlay && (
+          <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions')} style={{ marginTop: 18, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
+            <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage or cancel subscription</Text>
+          </Pressable>
+        )}
+        <PolarSection st={st} plan={plan} solo={!hasPlay} />
       </View>
     );
   } else {
-    body = (
-      <View style={{ padding: 16 }}>
-        <View style={{ alignItems: 'center', marginTop: 8 }}>
-          <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: G, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="star" size={38} color="#fff" /></View>
-          <Text style={{ fontSize: 26, fontWeight: '800', color: INK, marginTop: 12 }}>TimerScheduler Plus</Text>
-          <Text style={{ fontSize: 15, color: MUTED, marginTop: 4 }}>Go further with your plans</Text>
-        </View>
-        <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, marginTop: 18 }}>
-          {PLUS_FEATURES.map(([icon, t, d]) => (
-            <View key={t} style={{ flexDirection: 'row', gap: 12, marginBottom: 10 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={22} color={G} /></View>
-              <View style={{ flex: 1 }}><Text style={{ fontSize: 16, fontWeight: '700', color: INK }}>{t}</Text><Text style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{d}</Text></View>
-            </View>
-          ))}
-          <Text style={{ fontSize: 13, color: MUTED }}>More Plus features are added over time.</Text>
-        </View>
-        {loading ? <ActivityIndicator color={G} style={{ marginTop: 24 }} /> : (
-          <View style={{ marginTop: 16 }}>
-            {pkgs.map((p) => {
-              const on = pick && pick.identifier === p.identifier;
-              return (
-                <Pressable key={p.identifier} onPress={() => setPick(p)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, marginBottom: 10, backgroundColor: '#fff', borderWidth: 2, borderColor: on ? G : '#E8ECEA' }}>
-                  <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? G : '#C9D0CC', alignItems: 'center', justifyContent: 'center' }}>{on && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: G }} />}</View>
-                  <View style={{ flex: 1 }}><Text style={{ fontSize: 17, fontWeight: '700', color: INK }}>{label(p)}</Text></View>
-                  <View style={{ alignItems: 'flex-end' }}><Text style={{ fontSize: 18, fontWeight: '800', color: INK }}>{p.product.priceString}</Text><Text style={{ fontSize: 12, color: MUTED }}>{per(p)}</Text></View>
-                </Pressable>
-              );
-            })}
-            {pkgs.length === 0 && !msg && <Text style={{ textAlign: 'center', color: MUTED }}>No plans available right now.</Text>}
-          </View>
+    pay = (
+      <View>
+        {planCards}
+        {hasPlay && (
+          <>
+            <Pressable disabled={busy || !chosen} onPress={subscribe} style={{ padding: 16, borderRadius: 16, backgroundColor: chosen ? G : '#B5BDB9', alignItems: 'center' }}>
+              {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>{chosen ? 'Subscribe with Google Play' : 'Plans not available yet'}</Text>}
+            </Pressable>
+            <Pressable disabled={busy} onPress={doRestore} style={{ padding: 14, alignItems: 'center' }}><Text style={{ color: G, fontWeight: '700' }}>Restore purchase</Text></Pressable>
+            <Text style={{ fontSize: 12, color: MUTED, lineHeight: 18, textAlign: 'center' }}>
+              Payment is charged to your Google Play account. The subscription renews automatically each period until you cancel it in Google Play, under Payments and subscriptions.
+            </Text>
+          </>
         )}
-        <Pressable disabled={busy || !pick} onPress={subscribe} style={{ marginTop: 6, padding: 16, borderRadius: 16, backgroundColor: pick ? G : '#B5BDB9', alignItems: 'center' }}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>{pick ? 'Subscribe for ' + pick.product.priceString + ' ' + per(pick) : 'Subscribe'}</Text>}
-        </Pressable>
-        <Pressable disabled={busy} onPress={doRestore} style={{ padding: 14, alignItems: 'center' }}><Text style={{ color: G, fontWeight: '700' }}>Restore purchase</Text></Pressable>
-        <Text style={{ fontSize: 12, color: MUTED, lineHeight: 18, textAlign: 'center' }}>
-          Payment is charged to your Google Play account. The subscription renews automatically each period until you cancel. You can cancel any time in Google Play, under Payments and subscriptions, then Subscriptions. Cards and other payment methods available in your country are offered at checkout.
-        </Text>
+        <PolarSection st={st} plan={plan} solo={!hasPlay} />
       </View>
     );
   }
@@ -130,10 +171,17 @@ export function PlusModal({ visible, onClose, st }) {
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="close" size={26} color="#fff" /></Pressable>
           <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>TimerScheduler Plus</Text>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
-          {body}
-          <PolarSection st={st} solo={!billingReady()} />
-          {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Welcome') || msg.startsWith('Plus restored') || msg.startsWith('Purchase finished') ? '#0B7A55' : '#D33', marginHorizontal: 16, marginTop: 4 }}>{msg}</Text>}
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Image source={require('../assets/app-logo.png')} style={{ width: 64, height: 64, borderRadius: 18 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 24, fontWeight: '800', color: INK }}>Go Plus</Text>
+              <Text style={{ fontSize: 14, color: MUTED, marginTop: 2 }}>Plan your day with no limits. Share timetables, learn with coaching and keep your plans safe.</Text>
+            </View>
+          </View>
+          {features}
+          {pay}
+          {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Welcome') || msg.startsWith('Plus restored') || msg.startsWith('Purchase finished') ? '#0B7A55' : '#D33', marginTop: 12 }}>{msg}</Text>}
         </ScrollView>
       </View>
     </Modal>

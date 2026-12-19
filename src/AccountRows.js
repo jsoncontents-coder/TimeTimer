@@ -7,6 +7,7 @@ import { ShareModal, JoinModal } from './ShareScreen';
 import { PlusModal } from './Paywall';
 import { askUpgrade, Crown } from './plus';
 import Avatar from './Avatar';
+import ProfileEditor from './ProfileEditor';
 
 const G = '#00C16E';
 
@@ -25,6 +26,7 @@ const Row = ({ icon, title, sub, onPress, danger, crown }) => (
 );
 
 export default function AccountRows({ st, update, goTime }) {
+  const [prof, setProf] = useState(false);
   const { user, configured } = useAuth();
   const [m, setM] = useState(null);
   const close = () => setM(null);
@@ -49,9 +51,11 @@ export default function AccountRows({ st, update, goTime }) {
   return (
     <>
       <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 14 }}>
-        <Avatar size={96} editable />
-        <Text style={{ fontSize: 17, fontWeight: '700', color: '#1C2421', marginTop: 10 }}>{user ? (user.displayName || user.email) : 'Your profile'}</Text>
-        <Text style={{ fontSize: 12, color: '#7A8580', marginTop: 2 }}>Tap + to change your picture. It stays on this phone.</Text>
+        <Avatar size={96} editable onPress={user ? () => setProf(true) : undefined} />
+        <Pressable disabled={!user} onPress={() => setProf(true)} style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: '#1C2421', marginTop: 10 }}>{user ? (user.displayName || user.email) : 'Your profile'}</Text>
+          <Text style={{ fontSize: 12, color: '#00C16E', marginTop: 2, fontWeight: '600' }}>{user ? 'Edit profile' : 'Sign in to edit your profile'}</Text>
+        </Pressable>
       </View>
       <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>ACCOUNT AND SHARING</Text>
       <Row icon="person-circle-outline" title={user ? (user.displayName || user.email) : 'Sign in or create an account'} sub={user ? user.email : 'Needed to share timetables and to subscribe'} onPress={() => (user ? null : setM('auth'))} />
@@ -72,6 +76,7 @@ export default function AccountRows({ st, update, goTime }) {
       <ShareModal visible={m === 'share'} onClose={close} st={st} update={update} />
       <JoinModal visible={m === 'join'} onClose={close} st={st} update={update} goTime={goTime} />
       <PlusModal visible={m === 'plus'} onClose={close} st={st} />
+      <ProfileEditor visible={prof} onClose={() => setProf(false)} st={st} update={update} />
     </>
   );
 }
