@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { T } from '../theme';
 
 const G = '#00C16E';
 const CARDS = [
@@ -17,7 +18,7 @@ export function HelpCards() {
       <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>HELP</Text>
       {CARDS.map(([icon, title, body]) => (
         <View key={title} style={{ flexDirection: 'row', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8, borderRadius: 12 }}>
-          <Ionicons name={icon} size={24} color={G} />
+          <Ionicons name={icon} size={24} color={T.g} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{title}</Text>
             <Text style={{ fontSize: 13, color: '#666', marginTop: 4, lineHeight: 19 }}>{body}</Text>

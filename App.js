@@ -22,6 +22,7 @@ import PolarHost from './src/polar';
 import UpgradeHost from './src/UpgradeHost';
 import { atLimit, askUpgrade } from './src/plus';
 import { applyTheme } from './src/theme';
+import { T } from './src/theme';
 
 const TABS = [['today', 'Today', 'today-outline'], ['time', 'Timetable', 'calendar-outline'], ['tasks', 'Tasks', 'checkbox-outline'], ['settings', 'Settings', 'settings-outline'], ['more', 'More', 'ellipsis-horizontal']];
 
@@ -79,8 +80,8 @@ function Main() {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderColor: '#E5E5E5', paddingBottom: 10 }}>
         {TABS.map(([k, t, i]) => (
           <Pressable key={k} style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }} onPress={() => setTab(k)}>
-            <Ionicons name={i} size={24} color={tab === k ? G : '#888'} />
-            <Text style={{ fontSize: 11, marginTop: 2, color: tab === k ? G : '#888' }}>{t}</Text>
+            <Ionicons name={i} size={24} color={tab === k ? T.g : '#888'} />
+            <Text style={{ fontSize: 11, marginTop: 2, color: tab === k ? T.g : '#888' }}>{t}</Text>
           </Pressable>
         ))}
       </View>

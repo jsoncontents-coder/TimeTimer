@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useAuth } from './auth';
 import { polarReady, polarCheckout, polarPortal } from './polar';
+import { T } from './theme';
 
 const G = '#00C16E';
 const MUTED = '#7A8580';
@@ -37,8 +38,8 @@ export default function PolarSection({ st, plan, solo }) {
   if (st.plusPolar) {
     return (
       <View style={{ marginTop: 14, alignItems: 'center' }}>
-        <Pressable disabled={!!busy} onPress={() => run('portal', polarPortal)} style={{ padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
-          {busy === 'portal' ? <ActivityIndicator color={G} /> : <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage subscription</Text>}
+        <Pressable disabled={!!busy} onPress={() => run('portal', polarPortal)} style={{ padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: T.g, paddingHorizontal: 28 }}>
+          {busy === 'portal' ? <ActivityIndicator color={T.g} /> : <Text style={{ color: T.g, fontWeight: '700', fontSize: 16 }}>Manage subscription</Text>}
         </Pressable>
         <Notes />
       </View>
@@ -49,8 +50,8 @@ export default function PolarSection({ st, plan, solo }) {
   return (
     <View style={{ marginTop: 10 }}>
       <Pressable disabled={!!busy} onPress={() => run('pay', () => polarCheckout(plan))}
-        style={{ padding: 16, borderRadius: 16, alignItems: 'center', backgroundColor: solo ? G : '#fff', borderWidth: solo ? 0 : 2, borderColor: G }}>
-        {busy === 'pay' ? <ActivityIndicator color={solo ? '#fff' : G} /> : <Text style={{ color: solo ? '#fff' : G, fontWeight: '800', fontSize: 17 }}>{solo ? 'Subscribe' : 'Pay by card online'}</Text>}
+        style={{ padding: 16, borderRadius: 16, alignItems: 'center', backgroundColor: solo ? T.g : '#fff', borderWidth: solo ? 0 : 2, borderColor: T.g }}>
+        {busy === 'pay' ? <ActivityIndicator color={solo ? '#fff' : T.g} /> : <Text style={{ color: solo ? '#fff' : T.g, fontWeight: '800', fontSize: 17 }}>{solo ? 'Subscribe' : 'Pay by card online'}</Text>}
       </Pressable>
       <Notes />
       <Text style={{ fontSize: 12, color: MUTED, lineHeight: 18, textAlign: 'center', marginTop: 10 }}>

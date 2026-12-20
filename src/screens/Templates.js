@@ -4,6 +4,7 @@ import { G } from '../ui';
 import { ymd, findClash, favorites } from '../data';
 import { fmt12 } from '../timefmt';
 import { askUpgrade, atLimit, FREE_LIMIT } from '../plus';
+import { T } from '../theme';
 
 const COL = { Work: '#5B7CFA', Meal: '#F0A030', Exercise: G, Personal: '#9C6ADE', Rest: '#3BA6C9', Family: '#E5617A', Errand: '#E5617A' };
 const TEMPLATES = [
@@ -32,7 +33,7 @@ function build(r, today) {
   const steps = (v.steps || []).map((s, j) => ({ id: id + '-' + j, text: s.text }));
   if (r.kind === 'c') {
     const repeat = v.repeat || 'once';
-    return { id, subject: v.subject, type: v.type || '', room: v.room || '', teacher: v.teacher || '', start: v.start, end: v.end, noEnd: !!v.noEnd, repeat, color: v.color || G, style: 'default', skip: [], steps, date: repeat === 'once' && v.date < today ? today : v.date };
+    return { id, subject: v.subject, type: v.type || '', room: v.room || '', teacher: v.teacher || '', start: v.start, end: v.end, noEnd: !!v.noEnd, repeat, color: v.color || T.g, style: 'default', skip: [], steps, date: repeat === 'once' && v.date < today ? today : v.date };
   }
   const repeat = v.repeat || 'once';
   let due = v.due || null;
@@ -57,7 +58,7 @@ export default function Templates({ visible, onClose, st, update, goTime }) {
     const skipped = [];
     let over = 0;
     items.forEach(([subject, type, start, end, repeat], i) => {
-      const c = { id: String(Date.now() + i), subject, type, room: '', teacher: '', start, end, repeat, color: COL[type] || G, date: day, skip: [] };
+      const c = { id: String(Date.now() + i), subject, type, room: '', teacher: '', start, end, repeat, color: COL[type] || T.g, date: day, skip: [] };
       if (!st.plus && list.length >= FREE_LIMIT) over += 1;
       else if (findClash({ classes: list, tasks: st.tasks }, c)) skipped.push(subject);
       else list.push(c);
@@ -135,7 +136,7 @@ export default function Templates({ visible, onClose, st, update, goTime }) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: '#EEE' }}>
-        <View style={{ backgroundColor: G, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ backgroundColor: T.g, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="arrow-back" size={26} color="#fff" /></Pressable>
           <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 22, fontWeight: '600', marginRight: 26 }}>Templates</Text>
         </View>
@@ -143,12 +144,12 @@ export default function Templates({ visible, onClose, st, update, goTime }) {
           {received.length > 0 && (
             <>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Label t="RECEIVED" color={G} />
-                <Pressable hitSlop={8} onPress={() => takeReceived(received)}><Text style={{ color: G, fontWeight: '700', fontSize: 14 }}>Add all</Text></Pressable>
+                <Label t="RECEIVED" color={T.g} />
+                <Pressable hitSlop={8} onPress={() => takeReceived(received)}><Text style={{ color: T.g, fontWeight: '700', fontSize: 14 }}>Add all</Text></Pressable>
               </View>
               {received.map((r) => (
                 <Pressable key={r.id} onPress={() => takeReceived([r])} style={card}>
-                  {r.kind === 'c' ? <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: r.v.color || G }} /> : <Ionicons name="checkbox-outline" size={24} color={G} />}
+                  {r.kind === 'c' ? <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: r.v.color || T.g }} /> : <Ionicons name="checkbox-outline" size={24} color={T.g} />}
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{r.kind === 'c' ? r.v.subject : r.v.text}</Text>
                     <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{(r.kind === 'c' ? 'Activity \u00B7 ' + fmt12(r.v.start) : 'Task' + (r.v.due ? ' \u00B7 ' + fmt12(r.v.due.time) : '')) + ' \u00B7 from ' + r.from}</Text>
@@ -161,10 +162,10 @@ export default function Templates({ visible, onClose, st, update, goTime }) {
           )}
           {(favC.length > 0 || favT.length > 0) && (
             <>
-              <Label t="LEARNED FROM YOU" color={G} />
+              <Label t="LEARNED FROM YOU" color={T.g} />
               {favC.map((f) => (
                 <Pressable key={'c' + f.key} onPress={() => addFavC(f)} style={card}>
-                  <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: f.v.color || G }} />
+                  <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: f.v.color || T.g }} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{f.v.subject}</Text>
                     <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{fmt12(f.v.start)}{f.v.noEnd ? '' : ' - ' + fmt12(f.v.end)} · used {f.n} times</Text>
@@ -175,7 +176,7 @@ export default function Templates({ visible, onClose, st, update, goTime }) {
               ))}
               {favT.map((f) => (
                 <Pressable key={'t' + f.key} onPress={() => addFavT(f)} style={card}>
-                  <Ionicons name="checkbox-outline" size={24} color={G} />
+                  <Ionicons name="checkbox-outline" size={24} color={T.g} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{f.v.text}</Text>
                     <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>Task{f.v.time ? ' · ' + fmt12(f.v.time) : ''} · used {f.n} times</Text>
@@ -189,7 +190,7 @@ export default function Templates({ visible, onClose, st, update, goTime }) {
           <Label t="STARTER TEMPLATES" />
           {TEMPLATES.map((t) => (
             <Pressable key={t[0]} onPress={() => apply(t)} style={card}>
-              <Ionicons name="albums-outline" size={24} color={G} />
+              <Ionicons name="albums-outline" size={24} color={T.g} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{t[0]}</Text>
                 <Text style={{ fontSize: 13, color: '#777', marginTop: 2 }}>{t[1]}</Text>

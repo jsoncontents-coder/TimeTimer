@@ -8,6 +8,7 @@ import { askUpgrade, Crown } from '../plus';
 import { applySound, clearAlarmSound, pickSoundFile, previewSound, stopPreview } from '../sound';
 import Page from './Page';
 import Appearance from '../Appearance';
+import { T } from '../theme';
 
 const INK = '#1C2421';
 const MUTED = '#7A8580';
@@ -38,7 +39,7 @@ const Tile = ({ icon, color }) => (
   </View>
 );
 const NavRow = ({ icon, color, title, value, onPress }) => (
-  <Pressable onPress={onPress} android_ripple={{ color: '#E6F9F0' }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
+  <Pressable onPress={onPress} android_ripple={{ color: T.light }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
     <Tile icon={icon} color={color} />
     <View style={{ flex: 1, paddingVertical: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
@@ -54,22 +55,22 @@ const SwitchRow = ({ icon, color, title, sub, value, onChange }) => (
       <Text style={{ fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
       {!!sub && <Text style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{sub}</Text>}
     </View>
-    <Switch value={value} onValueChange={onChange} trackColor={{ false: '#D5DAD8', true: G }} thumbColor="#fff" />
+    <Switch value={value} onValueChange={onChange} trackColor={{ false: '#D5DAD8', true: T.g }} thumbColor="#fff" />
   </View>
 );
 const PermRow = ({ icon, title, ok, onPress }) => (
-  <Pressable onPress={onPress} android_ripple={{ color: '#E6F9F0' }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
+  <Pressable onPress={onPress} android_ripple={{ color: T.light }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 60 }}>
     <Tile icon={icon} color="#3B82F6" />
     <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: INK }}>{title}</Text>
-    <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, backgroundColor: ok ? '#E6F9F0' : '#FFF1E0' }}>
-      <Text style={{ fontSize: 12, fontWeight: '700', color: ok ? '#0B7A55' : '#B35A00' }}>{ok ? 'Allowed' : 'Allow'}</Text>
+    <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, backgroundColor: ok ? T.light : '#FFF1E0' }}>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: ok ? T.dark : '#B35A00' }}>{ok ? 'Allowed' : 'Allow'}</Text>
     </View>
   </Pressable>
 );
 const OptRow = ({ label, sub, selected, onPress }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: 14 }}>
-    <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: selected ? G : '#C9D0CC', alignItems: 'center', justifyContent: 'center' }}>
-      {selected && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: G }} />}
+    <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: selected ? T.g : '#C9D0CC', alignItems: 'center', justifyContent: 'center' }}>
+      {selected && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: T.g }} />}
     </View>
     <View style={{ flex: 1 }}>
       <Text style={{ fontSize: 16, color: INK, fontWeight: selected ? '700' : '500' }}>{label}</Text>
@@ -115,7 +116,7 @@ export default function Settings({ st, update }) {
       <Header title="Settings" />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
         <Card>
-          <NavRow icon="notifications-outline" color={G} title="Reminders" value={st.learnMode ? 'Paused' : on ? 'On' : 'Off'} onPress={() => setRem(true)} />
+          <NavRow icon="notifications-outline" color={T.g} title="Reminders" value={st.learnMode ? 'Paused' : on ? 'On' : 'Off'} onPress={() => setRem(true)} />
           <Sep />
           <NavRow icon="shield-checkmark-outline" color="#3B82F6" title="Permissions" value={allowed ? 'All allowed' : 'Some need attention'} onPress={() => setPermPage(true)} />
         </Card>
@@ -123,7 +124,7 @@ export default function Settings({ st, update }) {
         <Head t="DISPLAY" />
         <Card>
           {pick('time', 'time-outline', '#3B82F6')}<Sep />
-          <SwitchRow icon="list-outline" color="#00C16E" title="Show next task" sub="On the Today tab and the widget" value={st.showNextTask !== false} onChange={(v) => update({ showNextTask: v })} />
+          <SwitchRow icon="list-outline" color={T.g} title="Show next task" sub="On the Today tab and the widget" value={st.showNextTask !== false} onChange={(v) => update({ showNextTask: v })} />
         </Card>
 
         <Appearance st={st} update={update} />
@@ -138,7 +139,7 @@ export default function Settings({ st, update }) {
       </ScrollView>
 
       <Page visible={rem} title="Reminders" onClose={() => setRem(false)}>
-        <View style={{ backgroundColor: G, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ backgroundColor: T.g, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={on ? 'notifications' : 'notifications-off'} size={26} color="#fff" />
           </View>
@@ -151,18 +152,18 @@ export default function Settings({ st, update }) {
 
         <Head t="REMINDERS" />
         <Card>
-          {pick('lead', 'alarm-outline', '#00C16E')}<Sep />
+          {pick('lead', 'alarm-outline', T.g)}<Sep />
           {pick('snooze', 'moon-outline', '#9C6ADE')}<Sep />
           {pick('mode', 'volume-high-outline', '#F0A030')}<Sep />
           <NavRow icon="musical-notes-outline" color="#F0A030" title="Alarm sound" value={st.plus ? (st.soundName || 'Phone default') : 'Plus'} onPress={chooseSound} /><Sep />
           {pick('cstyle', 'calendar-outline', '#3B82F6')}<Sep />
           {pick('tstyle', 'checkbox-outline', '#E5617A')}<Sep />
-          <SwitchRow icon="timer-outline" color="#00C16E" title="Notify when a time is over" sub="A banner when an activity or task ends" value={st.notifyEnd !== false} onChange={(v) => update({ notifyEnd: v })} />
+          <SwitchRow icon="timer-outline" color={T.g} title="Notify when a time is over" sub="A banner when an activity or task ends" value={st.notifyEnd !== false} onChange={(v) => update({ notifyEnd: v })} />
         </Card>
 
-        <Pressable onPress={async () => { await testReminder(st.alarmMode ?? 'both'); }} style={{ marginTop: 24, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-          <Ionicons name="flash-outline" size={20} color={G} />
-          <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
+        <Pressable onPress={async () => { await testReminder(st.alarmMode ?? 'both'); }} style={{ marginTop: 24, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: T.g, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+          <Ionicons name="flash-outline" size={20} color={T.g} />
+          <Text style={{ color: T.g, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
         </Pressable>
       </Page>
 
@@ -182,10 +183,10 @@ export default function Settings({ st, update }) {
             <Text style={{ fontSize: 20, fontWeight: '800', color: INK }}>Listen first</Text>
             <Text numberOfLines={2} style={{ fontSize: 15, color: MUTED, marginTop: 8 }}>{snd ? snd.name : ''}</Text>
             <Text style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>The preview uses your media volume.</Text>
-            <Pressable onPress={() => snd && previewSound(snd.uri)} style={{ marginTop: 18, padding: 13, borderRadius: 14, borderWidth: 1.5, borderColor: G, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-              <Ionicons name="play" size={18} color={G} /><Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Play again</Text>
+            <Pressable onPress={() => snd && previewSound(snd.uri)} style={{ marginTop: 18, padding: 13, borderRadius: 14, borderWidth: 1.5, borderColor: T.g, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+              <Ionicons name="play" size={18} color={T.g} /><Text style={{ color: T.g, fontWeight: '700', fontSize: 16 }}>Play again</Text>
             </Pressable>
-            <Pressable onPress={useSnd} style={{ marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+            <Pressable onPress={useSnd} style={{ marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Use this sound</Text>
             </Pressable>
             <Pressable onPress={closeSnd} style={{ padding: 14, alignItems: 'center' }}>
@@ -220,7 +221,7 @@ export default function Settings({ st, update }) {
                 <OptRow key={String(k)} label={label} sub={sub} selected={P.get(st) === k} onPress={() => { update(P.set(k)); setSheet(null); }} />
               )) : null}
             </ScrollView>
-            <Pressable onPress={() => setSheet(null)} style={{ margin: 16, marginBottom: 0, padding: 14, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+            <Pressable onPress={() => setSheet(null)} style={{ margin: 16, marginBottom: 0, padding: 14, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
               <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Done</Text>
             </Pressable>
           </Pressable>

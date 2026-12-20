@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { use24 } from './timefmt';
+import { T } from './theme';
 
 export const parseTime = (raw) => {
   const s = String(raw || '').toLowerCase().replace(/\s+/g, '').replace(/(\d)\.(\d)/g, '$1:$2').replace(/\./g, '');
@@ -45,7 +46,7 @@ export default function TimeInput({ label, value, onChange }) {
   const push = (d, a) => { setDigits(d); setAp(a); onChange(compose(d, a)); };
   const twelve = !use24();
   const chip = (k, t) => (
-    <Pressable key={k} onPress={() => push(digits, k)} style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 10, backgroundColor: ap === k ? '#00C16E' : '#EEF1EF' }}>
+    <Pressable key={k} onPress={() => push(digits, k)} style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 10, backgroundColor: ap === k ? T.g : '#EEF1EF' }}>
       <Text style={{ fontWeight: '700', color: ap === k ? '#fff' : '#555' }}>{t}</Text>
     </Pressable>
   );

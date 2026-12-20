@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { Crown, FREE_LIMIT, setUpgradeHandler } from './plus';
 import { PlusModal } from './Paywall';
+import { T } from './theme';
 
 const G = '#00C16E';
 
@@ -31,7 +32,7 @@ export default function UpgradeHost({ st }) {
               <Text style={{ fontSize: 20, fontWeight: '800', color: '#1C2421' }}>{title}</Text>
             </View>
             <Text style={{ fontSize: 15, lineHeight: 22, color: '#4A5550', marginTop: 12 }}>{text}</Text>
-            <Pressable onPress={upgrade} style={{ marginTop: 20, padding: 14, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+            <Pressable onPress={upgrade} style={{ marginTop: 20, padding: 14, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{yearly ? 'See the Yearly plan' : 'Upgrade to Plus'}</Text>
             </Pressable>
             <Pressable onPress={() => setNote(null)} style={{ padding: 14, alignItems: 'center' }}>

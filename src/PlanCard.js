@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dayProgress, streakOf, toggleItemDone, ymd } from './data';
 import { fmt12 } from './timefmt';
 import ResultsModal from './Results';
+import { T } from './theme';
 
 const G = '#00C16E';
 const mm = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -25,7 +26,7 @@ export default function PlanCard({ st, update }) {
   const streak = streakOf(st, today);
   return (
     <>
-      <View style={{ backgroundColor: G, borderRadius: 20, padding: 18, marginBottom: 12 }}>
+      <View style={{ backgroundColor: T.g, borderRadius: 20, padding: 18, marginBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '700', letterSpacing: 1 }}>TODAY'S PLAN</Text>
           {streak > 0 && (
@@ -54,7 +55,7 @@ export default function PlanCard({ st, update }) {
             const over = !it.done && mm(it.end) <= nowM;
             return (
               <View key={it.kind + it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingRight: 8, paddingVertical: 10 }}>
-                <View style={{ width: 6, height: 34, borderRadius: 3, backgroundColor: it.color || G }} />
+                <View style={{ width: 6, height: 34, borderRadius: 3, backgroundColor: it.color || T.g }} />
                 <View style={{ flex: 1 }}>
                   <Text style={[{ fontSize: 16, fontWeight: '600', color: '#1C2421' }, it.done && { color: '#9AA39F', textDecorationLine: 'line-through' }]}>{it.title}</Text>
                   <Text style={{ fontSize: 13, color: over ? '#F0A030' : '#7A8580', marginTop: 2, fontWeight: over ? '700' : '400' }}>
@@ -62,7 +63,7 @@ export default function PlanCard({ st, update }) {
                   </Text>
                 </View>
                 <Pressable hitSlop={8} onPress={() => update(toggleItemDone(st, it, today))} style={{ padding: 6 }}>
-                  <Ionicons name={it.done ? 'checkbox' : 'square-outline'} size={30} color={it.done ? G : over ? '#F0A030' : '#B5BDB9'} />
+                  <Ionicons name={it.done ? 'checkbox' : 'square-outline'} size={30} color={it.done ? T.g : over ? '#F0A030' : '#B5BDB9'} />
                 </Pressable>
               </View>
             );

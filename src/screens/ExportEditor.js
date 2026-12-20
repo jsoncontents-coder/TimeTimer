@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Text, TextInput
 import { Ionicons } from '@expo/vector-icons';
 import { G } from '../ui';
 import { buildModel, COLORS, DEFAULT_STYLE, FORMATS, saveAs } from '../exportDoc';
+import { T } from '../theme';
 
 const WIDTHS = [118, 74, 74, 150, 150, 200];
 const w = (i) => WIDTHS[i] || 130;
@@ -16,14 +17,14 @@ const Swatches = ({ label, value, onPick }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
           <Text style={{ fontSize: 14, fontWeight: '600', color: '#222' }}>{label}</Text>
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: value, borderWidth: 1, borderColor: '#C9D0CC' }} />
-          <Text style={{ marginLeft: 'auto', color: G, fontWeight: '600' }}>{open ? 'Hide colors' : 'Change color'}</Text>
+          <Text style={{ marginLeft: 'auto', color: T.g, fontWeight: '600' }}>{open ? 'Hide colors' : 'Change color'}</Text>
         </View>
       </Pressable>
       {open && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
           {COLORS.map((c) => (
             <Pressable key={c} onPress={() => onPick(c)} accessibilityRole="button" accessibilityLabel={label + ' ' + c}
-              style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c, borderWidth: value === c ? 3 : 1, borderColor: value === c ? G : '#C9D0CC' }} />
+              style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c, borderWidth: value === c ? 3 : 1, borderColor: value === c ? T.g : '#C9D0CC' }} />
           ))}
         </View>
       )}
@@ -35,7 +36,7 @@ const Segment = ({ label, value, onPick }) => (
     <Text style={{ fontSize: 14, fontWeight: '600', color: '#222', marginBottom: 6 }}>{label}</Text>
     <View style={{ flexDirection: 'row', gap: 8 }}>
       {[['S', 'Small'], ['M', 'Medium'], ['L', 'Large']].map(([k, t]) => (
-        <Pressable key={k} onPress={() => onPick(k)} style={{ paddingVertical: 8, paddingHorizontal: 16, borderRadius: 10, backgroundColor: value === k ? G : '#EEF1EF' }}>
+        <Pressable key={k} onPress={() => onPick(k)} style={{ paddingVertical: 8, paddingHorizontal: 16, borderRadius: 10, backgroundColor: value === k ? T.g : '#EEF1EF' }}>
           <Text style={{ fontWeight: '700', color: value === k ? '#fff' : '#555' }}>{t}</Text>
         </Pressable>
       ))}
@@ -72,7 +73,7 @@ export default function ExportEditor({ visible, onClose, st }) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: '#EEE' }}>
-        <View style={{ backgroundColor: G, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ backgroundColor: T.g, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="arrow-back" size={26} color="#fff" /></Pressable>
           <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 22, fontWeight: '600', marginRight: 26 }}>Export</Text>
         </View>
@@ -104,7 +105,7 @@ export default function ExportEditor({ visible, onClose, st }) {
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator>
                 <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#999' }}>
-                  <View style={{ flexDirection: 'row', backgroundColor: '#E6F9F0' }}>
+                  <View style={{ flexDirection: 'row', backgroundColor: T.light }}>
                     {t.head.map((h, ci) => (
                       <TextInput key={ci} value={h} onChangeText={(v) => head(ti, ci, v)} style={{ width: w(ci), borderWidth: 0.5, borderColor: '#999', padding: 8, fontWeight: '700', color: '#222' }} />
                     ))}
@@ -121,23 +122,23 @@ export default function ExportEditor({ visible, onClose, st }) {
                 </View>
               </ScrollView>
               <View style={{ flexDirection: 'row', gap: 16, marginTop: 8 }}>
-                <Pressable onPress={() => addRow(ti)}><Text style={{ color: G, fontWeight: '700' }}>+ Row</Text></Pressable>
-                <Pressable onPress={() => addCol(ti)}><Text style={{ color: G, fontWeight: '700' }}>+ Column</Text></Pressable>
+                <Pressable onPress={() => addRow(ti)}><Text style={{ color: T.g, fontWeight: '700' }}>+ Row</Text></Pressable>
+                <Pressable onPress={() => addCol(ti)}><Text style={{ color: T.g, fontWeight: '700' }}>+ Column</Text></Pressable>
                 <Pressable onPress={() => delCol(ti)}><Text style={{ color: '#D33', fontWeight: '700' }}>- Column</Text></Pressable>
               </View>
             </View>
           ))}
-          <Pressable onPress={addTable} style={{ marginTop: 14 }}><Text style={{ color: G, fontWeight: '700' }}>+ Add another table</Text></Pressable>
+          <Pressable onPress={addTable} style={{ marginTop: 14 }}><Text style={{ color: T.g, fontWeight: '700' }}>+ Add another table</Text></Pressable>
 
           <Label t="SAVE AS" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {FORMATS.map((f) => (
-              <Pressable key={f.id} onPress={() => setKind(f.id)} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: kind === f.id ? G : '#fff', borderWidth: 1, borderColor: kind === f.id ? G : '#C9D0CC' }}>
+              <Pressable key={f.id} onPress={() => setKind(f.id)} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: kind === f.id ? T.g : '#fff', borderWidth: 1, borderColor: kind === f.id ? T.g : '#C9D0CC' }}>
                 <Text style={{ fontWeight: '700', color: kind === f.id ? '#fff' : '#444' }}>{f.label}</Text>
               </Pressable>
             ))}
           </View>
-          <Pressable disabled={busy} onPress={save} style={{ marginTop: 18, padding: 16, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+          <Pressable disabled={busy} onPress={save} style={{ marginTop: 18, padding: 16, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
             {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>Save or share</Text>}
           </Pressable>
           <Text style={{ fontSize: 12, color: '#777', marginTop: 8, textAlign: 'center' }}>The share sheet lets you save to Files or Drive, or send by WhatsApp or email. The Word file opens in Word and Google Docs.</Text>

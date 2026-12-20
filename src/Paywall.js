@@ -6,6 +6,7 @@ import { AuthPanel } from './AuthScreen';
 import { billingReady, buy, loadPackages, restore } from './billing';
 import PolarSection from './PolarSection';
 import { polarReady } from './polar';
+import { T } from './theme';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -93,7 +94,7 @@ export function PlusModal({ visible, onClose, st }) {
       <Text style={{ fontSize: 17, fontWeight: '800', color: INK, marginBottom: 12 }}>What's included</Text>
       {PLUS_FEATURES.map(([icon, title, description]) => (
         <View key={title} style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-          <Ionicons name="checkmark-circle" size={22} color={G} style={{ marginTop: 1 }} />
+          <Ionicons name="checkmark-circle" size={22} color={T.g} style={{ marginTop: 1 }} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{title}</Text>
             <Text style={{ fontSize: 13, color: MUTED, marginTop: 1 }}>{description}</Text>
@@ -108,13 +109,13 @@ export function PlusModal({ visible, onClose, st }) {
   const planCards = (
     <View style={{ marginTop: 18 }}>
       <Text style={{ fontSize: 14, color: MUTED, marginBottom: 10 }}>Pick how you want to pay. Cancel any time from your account settings.</Text>
-      {loading ? <ActivityIndicator color={G} style={{ marginVertical: 20 }} /> : cards.map((card) => {
+      {loading ? <ActivityIndicator color={T.g} style={{ marginVertical: 20 }} /> : cards.map((card) => {
         const selected = plan === card.id;
         return (
-          <Pressable key={card.id} onPress={() => setPlan(card.id)} style={{ padding: 16, borderRadius: 16, marginBottom: 10, backgroundColor: selected ? '#E6F9F0' : '#fff', borderWidth: 2, borderColor: selected ? G : '#E8ECEA' }}>
+          <Pressable key={card.id} onPress={() => setPlan(card.id)} style={{ padding: 16, borderRadius: 16, marginBottom: 10, backgroundColor: selected ? T.light : '#fff', borderWidth: 2, borderColor: selected ? T.g : '#E8ECEA' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, fontSize: 17, fontWeight: '800', color: INK }}>{card.title}</Text>
-              {!!card.badge && <View style={{ backgroundColor: G, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{card.badge}</Text></View>}
+              {!!card.badge && <View style={{ backgroundColor: T.g, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{card.badge}</Text></View>}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 8 }}>
               <Text style={{ fontSize: 28, fontWeight: '800', color: INK }}>{card.price}</Text>
@@ -135,12 +136,12 @@ export function PlusModal({ visible, onClose, st }) {
   } else if (st.plus) {
     pay = (
       <View style={{ alignItems: 'center', marginTop: 18 }}>
-        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark-circle" size={52} color={G} /></View>
+        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: T.light, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark-circle" size={52} color={T.g} /></View>
         <Text style={{ fontSize: 22, fontWeight: '800', color: INK, marginTop: 14 }}>You have TimerScheduler Plus</Text>
         <Text style={{ fontSize: 15, color: MUTED, textAlign: 'center', marginTop: 6 }}>Thank you for supporting the app.</Text>
         {!st.plusPolar && hasPlay && (
-          <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions')} style={{ marginTop: 18, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, paddingHorizontal: 28 }}>
-            <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Manage or cancel subscription</Text>
+          <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions')} style={{ marginTop: 18, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: T.g, paddingHorizontal: 28 }}>
+            <Text style={{ color: T.g, fontWeight: '700', fontSize: 16 }}>Manage or cancel subscription</Text>
           </Pressable>
         )}
         <PolarSection st={st} plan={plan} solo={!hasPlay} />
@@ -152,10 +153,10 @@ export function PlusModal({ visible, onClose, st }) {
         {planCards}
         {hasPlay && (
           <>
-            <Pressable disabled={busy || !chosen} onPress={subscribe} style={{ padding: 16, borderRadius: 16, backgroundColor: chosen ? G : '#B5BDB9', alignItems: 'center' }}>
+            <Pressable disabled={busy || !chosen} onPress={subscribe} style={{ padding: 16, borderRadius: 16, backgroundColor: chosen ? T.g : '#B5BDB9', alignItems: 'center' }}>
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>{chosen ? 'Subscribe with Google Play' : 'Plans not available yet'}</Text>}
             </Pressable>
-            <Pressable disabled={busy} onPress={doRestore} style={{ padding: 14, alignItems: 'center' }}><Text style={{ color: G, fontWeight: '700' }}>Restore purchase</Text></Pressable>
+            <Pressable disabled={busy} onPress={doRestore} style={{ padding: 14, alignItems: 'center' }}><Text style={{ color: T.g, fontWeight: '700' }}>Restore purchase</Text></Pressable>
             <Text style={{ fontSize: 12, color: MUTED, lineHeight: 18, textAlign: 'center' }}>
               Payment is charged to your Google Play account. The subscription renews automatically each period until you cancel it in Google Play, under Payments and subscriptions.
             </Text>
@@ -169,7 +170,7 @@ export function PlusModal({ visible, onClose, st }) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
-        <View style={{ backgroundColor: G, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ backgroundColor: T.g, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="close" size={26} color="#fff" /></Pressable>
           <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>TimerScheduler Plus</Text>
         </View>
@@ -183,7 +184,7 @@ export function PlusModal({ visible, onClose, st }) {
           </View>
           {features}
           {pay}
-          {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Welcome') || msg.startsWith('Plus restored') || msg.startsWith('Purchase finished') ? '#0B7A55' : '#D33', marginTop: 12 }}>{msg}</Text>}
+          {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Welcome') || msg.startsWith('Plus restored') || msg.startsWith('Purchase finished') ? T.dark : '#D33', marginTop: 12 }}>{msg}</Text>}
         </ScrollView>
       </View>
     </Modal>

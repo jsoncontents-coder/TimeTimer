@@ -6,6 +6,7 @@ import { fmt12 } from '../timefmt';
 import ActionSheet from '../ActionSheet';
 import { CalendarModal } from '../CalendarPicker';
 import { StepList } from '../StepsEditor';
+import { T } from '../theme';
 
 const G = '#00C16E';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -48,7 +49,7 @@ export default function Timetable({ st, update, date, setDate, onAdd, onEdit }) 
 
   return (
     <View style={s.root}>
-      <View style={s.head}>
+      <View style={[s.head, { backgroundColor: T.g }]}>
         <View style={s.bar}>
           <Pressable hitSlop={10} onPress={() => update({ hideStrip: !st.hideStrip })}>
             <Ionicons name={st.hideStrip ? 'calendar-outline' : 'chevron-up'} size={24} color="#fff" />
@@ -70,7 +71,7 @@ export default function Timetable({ st, update, date, setDate, onAdd, onEdit }) 
               <Pressable key={d} style={s.day} onPress={() => setDate(d)}>
                 <Text style={s.dl}>{DAYS[parse(d).getDay()]}</Text>
                 <View style={[s.dot, d === date && s.sel]}>
-                  <Text style={[s.dn, d === date && { color: G }, d === today && d !== date && { fontWeight: '700' }]}>{parse(d).getDate()}</Text>
+                  <Text style={[s.dn, d === date && { color: T.g }, d === today && d !== date && { fontWeight: '700' }]}>{parse(d).getDate()}</Text>
                 </View>
                 <Text style={s.mo}>{MON[parse(d).getMonth()]}</Text>
               </Pressable>
@@ -99,7 +100,7 @@ export default function Timetable({ st, update, date, setDate, onAdd, onEdit }) 
               const over = !done && (date < today || (date === today && mins(c.noEnd ? c.start : c.end) <= nm));
               return (
                 <Pressable hitSlop={8} onPress={() => update(toggleItemDone(st, { kind: 'c', id: c.id }, date))} style={{ alignItems: 'center', justifyContent: 'center', paddingLeft: 8 }}>
-                  <Ionicons name={done ? 'checkbox' : 'square-outline'} size={28} color={done ? G : over ? '#F0A030' : '#B5BDB9'} />
+                  <Ionicons name={done ? 'checkbox' : 'square-outline'} size={28} color={done ? T.g : over ? '#F0A030' : '#B5BDB9'} />
                   {over && <Text style={{ fontSize: 10, fontWeight: '700', color: '#F0A030' }}>Confirm</Text>}
                 </Pressable>
               );
@@ -122,13 +123,13 @@ const s = StyleSheet.create({
   head: { backgroundColor: G, paddingTop: 44, paddingBottom: 12 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginBottom: 12 },
   title: { color: '#fff', fontSize: 20, fontWeight: '600', minWidth: 120, textAlign: 'center' },
-  sub: { color: '#E6FFF3', textAlign: 'center', fontSize: 14, marginBottom: 6 },
+  sub: { color: 'rgba(255,255,255,0.92)', textAlign: 'center', fontSize: 14, marginBottom: 6 },
   live: { color: '#fff', textAlign: 'center', fontSize: 13, fontWeight: '600', marginBottom: 10 },
-  mo: { color: '#B8F5D8', fontSize: 10, marginTop: 3 },
+  mo: { color: 'rgba(255,255,255,0.72)', fontSize: 10, marginTop: 3 },
   liveCard: { backgroundColor: '#D7F5E6' },
   strip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6 },
   day: { alignItems: 'center', width: 40 },
-  dl: { color: '#B8F5D8', fontSize: 11, marginBottom: 6 },
+  dl: { color: 'rgba(255,255,255,0.72)', fontSize: 11, marginBottom: 6 },
   dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   sel: { backgroundColor: '#fff' },
   dn: { color: '#fff', fontSize: 15 },

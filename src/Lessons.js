@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { T } from './theme';
 
 const G = '#00C16E';
 const LESSONS = [
@@ -32,7 +33,7 @@ export default function Lessons({ st, update }) {
       <View style={{ backgroundColor: '#fff', padding: 14, marginBottom: 8, borderRadius: 12 }}>
         <Text style={{ fontSize: 16, fontWeight: '700', color: '#1C2421' }}>{count + ' of ' + LESSONS.length + ' lessons done'}</Text>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E8ECEA', marginTop: 8 }}>
-          <View style={{ width: (count / LESSONS.length) * 100 + '%', height: 8, borderRadius: 4, backgroundColor: G }} />
+          <View style={{ width: (count / LESSONS.length) * 100 + '%', height: 8, borderRadius: 4, backgroundColor: T.g }} />
         </View>
         {!st.learnMode && <Text style={{ fontSize: 13, color: '#7A8580', marginTop: 8 }}>Turn on Learning mode (Plus) in More for coaching while you plan.</Text>}
       </View>
@@ -42,7 +43,7 @@ export default function Lessons({ st, update }) {
             <Ionicons name={l.icon} size={22} color={l.color} />
           </View>
           <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: '#1C2421' }}>{l.title}</Text>
-          {read[l.id] ? <Ionicons name="checkmark-circle" size={22} color={G} /> : <Ionicons name="chevron-forward" size={18} color="#B5BDB9" />}
+          {read[l.id] ? <Ionicons name="checkmark-circle" size={22} color={T.g} /> : <Ionicons name="chevron-forward" size={18} color="#B5BDB9" />}
         </Pressable>
       ))}
       <Modal visible={!!L} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
@@ -59,7 +60,7 @@ export default function Lessons({ st, update }) {
                 <Block label="WHAT IT IS" text={L.what} />
                 <Block label="WHY IT WORKS" text={L.why} />
                 <Block label="TRY IT NOW" text={L.tryit} />
-                <Pressable onPress={() => { update({ lessons: { ...read, [L.id]: true } }); setOpen(null); }} style={{ padding: 15, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+                <Pressable onPress={() => { update({ lessons: { ...read, [L.id]: true } }); setOpen(null); }} style={{ padding: 15, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
                   <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{read[L.id] ? 'Done' : 'Got it, mark as done'}</Text>
                 </Pressable>
               </ScrollView>

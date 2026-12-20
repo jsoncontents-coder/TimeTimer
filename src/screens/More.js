@@ -15,11 +15,12 @@ import policy from '../policy.json';
 import { useAuth } from '../auth';
 import { askUpgrade, Crown } from '../plus';
 import BackupPicker from '../BackupPicker';
+import { T } from '../theme';
 
 const Label = ({ t }) => <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>{t}</Text>;
 const Row = ({ icon, iconNode, title, sub, onPress, crown }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-    {iconNode || <Ionicons name={icon} size={24} color={G} />}
+    {iconNode || <Ionicons name={icon} size={24} color={T.g} />}
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: '#222' }}>{title}</Text>

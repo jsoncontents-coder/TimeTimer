@@ -5,6 +5,7 @@ import { dayProgress, streakOf, ymd } from '../data';
 import { askUpgrade, Crown } from '../plus';
 import { useAuth } from '../auth';
 import Avatar from '../Avatar';
+import { T } from '../theme';
 
 const PURPLE = '#9C6ADE';
 const Stat = ({ icon, color, value, label }) => (
@@ -47,7 +48,7 @@ export default function Learning({ st, update }) {
             </View>
             <Text style={{ fontSize: 13, color: '#777', marginTop: 3 }}>{st.learnMode ? 'On. Reminders are paused.' : 'Off'}</Text>
           </View>
-          <Switch value={!!st.learnMode} onValueChange={toggle} trackColor={{ false: '#D5DAD7', true: G }} thumbColor="#fff" />
+          <Switch value={!!st.learnMode} onValueChange={toggle} trackColor={{ false: '#D5DAD7', true: T.g }} thumbColor="#fff" />
         </View>
         <Text style={{ fontSize: 14, lineHeight: 22, color: '#4A5550', marginTop: 16 }}>
           In Learning mode the app does not remind you. You are in charge: tick each activity and task yourself when you finish it. TimerScheduler coaches you while you plan and gives you a mark for the day.
@@ -69,7 +70,7 @@ export default function Learning({ st, update }) {
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             <Stat icon="flame-outline" color="#F0A030" value={streak} label="Day streak" />
-            <Stat icon="checkmark-done-outline" color={G} value={p.done + ' of ' + p.total} label="Done today" />
+            <Stat icon="checkmark-done-outline" color={T.g} value={p.done + ' of ' + p.total} label="Done today" />
             <Stat icon="calendar-outline" color="#3B82F6" value={daysDone} label="Days completed" />
             <Stat icon="book-outline" color={PURPLE} value={lessons} label="Lessons read" />
           </View>

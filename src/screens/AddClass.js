@@ -5,6 +5,7 @@ import TimeInput, { validTime } from '../TimeInput';
 import StepsEditor from '../StepsEditor';
 import { findClash, clashText, ymd, addDays, parse } from '../data';
 import { Modal, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from 'react-native';
+import { T } from '../theme';
 
 const COLORS = ['#9C6ADE', '#E5617A', '#3BA6C9', '#F0A030', '#00C16E', '#5B7CFA'];
 const STYLE_OPTS = [['default', 'Use setting'], ['alarm', 'Full-screen'], ['notification', 'Notification']];
@@ -74,7 +75,7 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
         <Text style={s.label}>Repeat</Text>
         <View style={s.row}>
           {REPEATS.map(([k, t]) => (
-            <Pressable key={k} style={[s.chip, f.repeat === k && s.on]} onPress={() => set('repeat')(k)}>
+            <Pressable key={k} style={[s.chip, f.repeat === k && { backgroundColor: T.g }]} onPress={() => set('repeat')(k)}>
               <Text style={{ color: f.repeat === k ? '#fff' : '#333' }}>{t}</Text>
             </Pressable>
           ))}
@@ -84,7 +85,7 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
         <Text style={[s.label, { marginTop: 14 }]}>Reminder style</Text>
         <View style={s.row}>
           {STYLE_OPTS.map(([k, t]) => (
-            <Pressable key={k} style={[s.chip, (f.style || 'default') === k && s.on]} onPress={() => set('style')(k)}>
+            <Pressable key={k} style={[s.chip, (f.style || 'default') === k && { backgroundColor: T.g }]} onPress={() => set('style')(k)}>
               <Text style={{ color: (f.style || 'default') === k ? '#fff' : '#333' }}>{t}</Text>
             </Pressable>
           ))}
@@ -92,7 +93,7 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
         <Pressable onPress={() => setShowColors((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, marginBottom: 6 }}>
           <Text style={[s.label, { marginBottom: 0 }]}>Color</Text>
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: f.color }} />
-          <Text style={{ marginLeft: 'auto', color: '#00C16E', fontWeight: '600' }}>{showColors ? 'Hide colors' : 'Change color'}</Text>
+          <Text style={{ marginLeft: 'auto', color: T.g, fontWeight: '600' }}>{showColors ? 'Hide colors' : 'Change color'}</Text>
         </Pressable>
         {showColors && (
           <View style={s.row}>
@@ -104,7 +105,7 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
         {!!err && <Text style={s.err}>{err}</Text>}
         <View style={[s.row, { marginTop: 24 }]}>
           <Pressable style={[s.btn, { backgroundColor: '#E5E5E5' }]} onPress={onClose}><Text>Cancel</Text></Pressable>
-          <Pressable style={[s.btn, { backgroundColor: '#00C16E' }]} onPress={save}><Text style={{ color: '#fff', fontWeight: '600' }}>{edit ? 'Save changes' : 'Save'}</Text></Pressable>
+          <Pressable style={[s.btn, { backgroundColor: T.g }]} onPress={save}><Text style={{ color: '#fff', fontWeight: '600' }}>{edit ? 'Save changes' : 'Save'}</Text></Pressable>
         </View>
       </ScrollView>
     </Modal>

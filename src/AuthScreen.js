@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { authApi, useAuth } from './auth';
+import { T } from './theme';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -40,7 +41,7 @@ export function AuthPanel({ title, sub, onDone, onSkip }) {
   return (
     <View style={{ padding: 24, paddingTop: 36 }}>
       <View style={{ alignItems: 'center', marginBottom: 18 }}>
-        <View style={{ width: 84, height: 84, borderRadius: 24, backgroundColor: G, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 84, height: 84, borderRadius: 24, backgroundColor: T.g, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="stopwatch" size={46} color="#fff" />
         </View>
       </View>
@@ -58,7 +59,7 @@ export function AuthPanel({ title, sub, onDone, onSkip }) {
             <Text style={{ fontSize: 16, fontWeight: '700', color: INK }}>Continue with Google</Text>
           </Pressable>
           {!mode ? (
-            <Pressable disabled={busy} onPress={() => setMode('signup')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 15, borderRadius: 14, backgroundColor: G, marginBottom: 12 }}>
+            <Pressable disabled={busy} onPress={() => setMode('signup')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 15, borderRadius: 14, backgroundColor: T.g, marginBottom: 12 }}>
               <Ionicons name="mail-outline" size={20} color="#fff" />
               <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>Continue with email</Text>
             </Pressable>
@@ -68,18 +69,18 @@ export function AuthPanel({ title, sub, onDone, onSkip }) {
               {mode === 'signup' && <TextInput style={field} placeholder="Your name (optional)" placeholderTextColor="#999" value={name} onChangeText={setName} />}
               <TextInput style={field} placeholder="Email" placeholderTextColor="#999" autoCapitalize="none" keyboardType="email-address" autoCorrect={false} value={email} onChangeText={setEmail} />
               <TextInput style={field} placeholder="Password" placeholderTextColor="#999" secureTextEntry autoCapitalize="none" value={pw} onChangeText={setPw} />
-              <Pressable disabled={busy} onPress={submit} style={{ padding: 15, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+              <Pressable disabled={busy} onPress={submit} style={{ padding: 15, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
                 {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>{mode === 'signup' ? 'Create account' : 'Log in'}</Text>}
               </Pressable>
-              {mode === 'login' && <Pressable onPress={forgot} style={{ padding: 12, alignItems: 'center' }}><Text style={{ color: G, fontWeight: '600' }}>Forgot password?</Text></Pressable>}
+              {mode === 'login' && <Pressable onPress={forgot} style={{ padding: 12, alignItems: 'center' }}><Text style={{ color: T.g, fontWeight: '600' }}>Forgot password?</Text></Pressable>}
               <Pressable onPress={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setMsg(''); }} style={{ padding: 12, alignItems: 'center' }}>
-                <Text style={{ color: MUTED }}>{mode === 'signup' ? 'Already have an account? ' : 'New here? '}<Text style={{ color: G, fontWeight: '700' }}>{mode === 'signup' ? 'Log in' : 'Create an account'}</Text></Text>
+                <Text style={{ color: MUTED }}>{mode === 'signup' ? 'Already have an account? ' : 'New here? '}<Text style={{ color: T.g, fontWeight: '700' }}>{mode === 'signup' ? 'Log in' : 'Create an account'}</Text></Text>
               </Pressable>
             </View>
           )}
         </>
       )}
-      {!!msg && <Text style={{ color: msg.startsWith('We sent') ? '#0B7A55' : '#D33', textAlign: 'center', marginTop: 8, lineHeight: 20 }}>{msg}</Text>}
+      {!!msg && <Text style={{ color: msg.startsWith('We sent') ? T.dark : '#D33', textAlign: 'center', marginTop: 8, lineHeight: 20 }}>{msg}</Text>}
       {!!onSkip && (
         <Pressable onPress={onSkip} style={{ padding: 16, alignItems: 'center', marginTop: 8 }}>
           <Text style={{ fontSize: 16, fontWeight: '600', color: MUTED }}>Continue without an account</Text>

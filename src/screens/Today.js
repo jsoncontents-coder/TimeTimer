@@ -4,6 +4,7 @@ import { Header, G } from '../ui';
 import { fmt12 } from '../timefmt';
 import PlanCard from '../PlanCard';
 import { ymd, parse, addDays, eventsOn, taskOn } from '../data';
+import { T } from '../theme';
 
 const sec = (t) => { const [h, m] = t.split(':').map(Number); return h * 3600 + m * 60; };
 const dur = (s) => {
@@ -67,7 +68,7 @@ export default function Today({ st, update }) {
         {current.map((e, i) => {
           const pct = Math.min(100, Math.max(0, ((nowSec - sec(e.start)) / (sec(e.end) - sec(e.start))) * 100));
           return (
-            <View key={i} style={{ backgroundColor: e.color || G, padding: 16, marginBottom: 10, borderRadius: 12 }}>
+            <View key={i} style={{ backgroundColor: e.color || T.g, padding: 16, marginBottom: 10, borderRadius: 12 }}>
               <Text style={{ color: '#fff', fontSize: 12, opacity: 0.9 }}>NOW</Text>
               <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700', marginTop: 2 }}>{e.title}</Text>
               <Text style={{ color: '#fff', marginTop: 4 }}>{fmt12(e.start)} - {fmt12(e.end)} · ends in {dur(sec(e.end) - nowSec)}</Text>
@@ -82,7 +83,7 @@ export default function Today({ st, update }) {
           {next ? (
             <>
               <Text style={{ fontSize: 22, fontWeight: '700', color: '#222', marginTop: 2 }}>{next.title}</Text>
-              <Text style={{ fontSize: 32, fontWeight: '700', color: G, marginTop: 6 }}>in {dur((next.at - now.getTime()) / 1000)}</Text>
+              <Text style={{ fontSize: 32, fontWeight: '700', color: T.g, marginTop: 6 }}>in {dur((next.at - now.getTime()) / 1000)}</Text>
               <Text style={{ color: '#777', marginTop: 4 }}>{dayLabel}{fmt12(next.start)}{next.kind === 'class' ? (next.end !== next.start ? ` - ${fmt12(next.end)}` : '') : ' · task'}</Text>
             </>
           ) : (
@@ -95,7 +96,7 @@ export default function Today({ st, update }) {
             {nextT ? (
               <>
                 <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginTop: 2 }}>{nextT.text}</Text>
-                <Text style={{ fontSize: 26, fontWeight: '700', color: G, marginTop: 6 }}>in {dur((nextT.at - now.getTime()) / 1000)}</Text>
+                <Text style={{ fontSize: 26, fontWeight: '700', color: T.g, marginTop: 6 }}>in {dur((nextT.at - now.getTime()) / 1000)}</Text>
                 <Text style={{ color: '#777', marginTop: 4 }}>{nextT.day === today ? '' : nextT.day === tomorrow ? 'Tomorrow, ' : parse(nextT.day).toDateString() + ', '}{fmt12(nextT.time)}</Text>
               </>
             ) : loose ? (

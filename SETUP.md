@@ -22,7 +22,7 @@ These include native code, so they only work in an EAS build, not Expo Go.
 1. revenuecat.com -> new project -> add an Android app (package `com.jsoncreation.timetable`).
 2. Connect it to Google Play with a service account (RevenueCat shows the steps).
 3. In Play Console -> Monetize -> Subscriptions: create subscription `plus` with base plans `plus-monthly` ($2) and `plus-yearly` ($16). Activate them.
-   Prices for other countries convert automatically; adjust key countries by hand.
+   Prices for other countries convert automatically; adjust key countries by hand. Keep `year` or `annual` in the yearly product ID; the app uses it to identify yearly subscribers.
 4. In RevenueCat: Products -> import the two base plans. Entitlements -> create `plus` and attach both. Offerings -> default offering
    with a Monthly and an Annual package.
 5. Copy the Google public API key (starts with `goog_`) into `REVENUECAT_ANDROID_KEY`.
@@ -34,6 +34,5 @@ These include native code, so they only work in an EAS build, not Expo Go.
 - Account deletion: enter your privacy page URL (section "Delete your account and data") in the Account deletion field.
 - Re-upload the privacy page: edit `contact` in `src/policy.json`, run `npm run policy`, and host the new `privacy.html`.
 
-## 4. Do not announce Plus until it has features
-`PLUS_FEATURES` in `src/Paywall.js` lists what a subscriber really gets. Today that is the 30-day results history.
-Add a line there each time you ship a Plus feature, and make sure your store listing says some features need a subscription.
+## 4. Plus features
+`PLUS_FEATURES` in `src/Paywall.js` lists the Plus benefits. App colors and animated widget frames are available to yearly subscribers; other listed features are available to Plus subscribers.

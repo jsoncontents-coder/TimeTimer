@@ -9,6 +9,7 @@ import ActionSheet from '../ActionSheet';
 import StepsEditor, { StepList } from '../StepsEditor';
 import { ymd, parse, addDays, findClash, clashText, bumpHabit, stepsDone, toggleStep } from '../data';
 import { atLimit, askUpgrade } from '../plus';
+import { T } from '../theme';
 
 const REPEATS = [['once', 'Once'], ['daily', 'Daily'], ['weekdays', 'Mon-Fri'], ['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks']];
 const STYLE_OPTS = [['default', 'Use setting'], ['alarm', 'Full-screen'], ['notification', 'Notification']];
@@ -98,17 +99,17 @@ export default function Tasks({ st, update }) {
       <Header title="Tasks" />
       <ScrollView ref={sv} contentContainerStyle={{ padding: 12 }} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: '#fff', padding: 12, marginBottom: 12 }}>
-          {!!editId && <Text style={{ color: G, fontWeight: '600', marginBottom: 8 }}>Editing task</Text>}
+          {!!editId && <Text style={{ color: T.g, fontWeight: '600', marginBottom: 8 }}>Editing task</Text>}
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <TextInput style={{ flex: 1, borderWidth: 1, borderColor: '#DDD', borderRadius: 10, padding: 10, fontSize: 16, color: '#222', backgroundColor: '#fff' }}
               value={text} onChangeText={(v) => { setText(v); setErr(''); }} placeholder="Add a task" placeholderTextColor="#999" onSubmitEditing={add} />
-            <Pressable onPress={add} style={{ backgroundColor: G, borderRadius: 10, width: 46, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable onPress={add} style={{ backgroundColor: T.g, borderRadius: 10, width: 46, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={editId ? 'checkmark' : 'add'} size={26} color="#fff" />
             </Pressable>
           </View>
           <Pressable onPress={toggleRem} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 10 }}>
-            <Ionicons name={rem ? 'notifications' : 'notifications-outline'} size={22} color={rem ? G : '#888'} />
-            <Text style={{ color: rem ? G : '#666', fontWeight: '600' }}>{rem ? 'Reminder on' : 'Set a reminder'}</Text>
+            <Ionicons name={rem ? 'notifications' : 'notifications-outline'} size={22} color={rem ? T.g : '#888'} />
+            <Text style={{ color: rem ? T.g : '#666', fontWeight: '600' }}>{rem ? 'Reminder on' : 'Set a reminder'}</Text>
           </Pressable>
           {rem && (
             <>
@@ -119,7 +120,7 @@ export default function Tasks({ st, update }) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
                 {STYLE_OPTS.map(([k, t]) => (
                   <Pressable key={k} onPress={() => { setStyle(k); setErr(''); }}
-                    style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: style === k ? G : '#EEE' }}>
+                    style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: style === k ? T.g : '#EEE' }}>
                     <Text style={{ color: style === k ? '#fff' : '#333' }}>{t}</Text>
                   </Pressable>
                 ))}
@@ -128,7 +129,7 @@ export default function Tasks({ st, update }) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {REPEATS.map(([k, t]) => (
                   <Pressable key={k} onPress={() => { setRepeat(k); setErr(''); }}
-                    style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: repeat === k ? G : '#EEE' }}>
+                    style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: repeat === k ? T.g : '#EEE' }}>
                     <Text style={{ color: repeat === k ? '#fff' : '#333' }}>{t}</Text>
                   </Pressable>
                 ))}
@@ -143,7 +144,7 @@ export default function Tasks({ st, update }) {
         {st.tasks.map((x) => (
           <Pressable key={x.id} onPress={() => toggle(x.id)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-            {!st.learnMode && <Ionicons name={isDone(x) ? 'checkbox' : 'square-outline'} size={24} color={isDone(x) ? G : '#999'} />}
+            {!st.learnMode && <Ionicons name={isDone(x) ? 'checkbox' : 'square-outline'} size={24} color={isDone(x) ? T.g : '#999'} />}
             <View style={{ flex: 1 }}>
               <Text style={[{ fontSize: 16, color: '#222' }, isDone(x) && { textDecorationLine: 'line-through', color: '#999' }]}>{x.text}</Text>
               {!!x.due && <Text style={{ fontSize: 12, color: '#888', marginTop: 2 }}>{rep(x) ? `Repeats ${repName(x.repeat).toLowerCase()}` : parse(x.due.date).toDateString()} · {fmt12(x.due.time)}{x.until ? ' - ' + fmt12(x.until) : ''}</Text>}
@@ -161,7 +162,7 @@ export default function Tasks({ st, update }) {
               }
               return (
                 <Pressable hitSlop={8} onPress={() => toggle(x.id)} style={{ alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={done ? 'checkbox' : 'square-outline'} size={28} color={done ? G : over ? '#F0A030' : '#B5BDB9'} />
+                  <Ionicons name={done ? 'checkbox' : 'square-outline'} size={28} color={done ? T.g : over ? '#F0A030' : '#B5BDB9'} />
                   {over && <Text style={{ fontSize: 10, fontWeight: '700', color: '#F0A030' }}>Confirm</Text>}
                 </Pressable>
               );

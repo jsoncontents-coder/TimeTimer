@@ -7,6 +7,7 @@ import { fetchShared, publishTimetable, stopSharing } from './share';
 import { askUpgrade } from './plus';
 import { fmt12 } from './timefmt';
 import { APP_LINK } from './config';
+import { T } from './theme';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -14,7 +15,7 @@ const MUTED = '#7A8580';
 
 const Shell = ({ title, onClose, children }) => (
   <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
-    <View style={{ backgroundColor: G, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ backgroundColor: T.g, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
       <Pressable hitSlop={10} onPress={onClose}><Ionicons name="close" size={26} color="#fff" /></Pressable>
       <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>{title}</Text>
     </View>
@@ -27,14 +28,14 @@ const Notice = ({ text }) => (
   </View>
 );
 const Big = ({ icon, label, onPress, busy, outline }) => (
-  <Pressable disabled={busy} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 15, borderRadius: 14, marginTop: 12, backgroundColor: outline ? '#fff' : G, borderWidth: outline ? 1.5 : 0, borderColor: G }}>
-    {busy ? <ActivityIndicator color={outline ? G : '#fff'} /> : <Ionicons name={icon} size={20} color={outline ? G : '#fff'} />}
-    <Text style={{ fontSize: 16, fontWeight: '700', color: outline ? G : '#fff' }}>{label}</Text>
+  <Pressable disabled={busy} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 15, borderRadius: 14, marginTop: 12, backgroundColor: outline ? '#fff' : T.g, borderWidth: outline ? 1.5 : 0, borderColor: T.g }}>
+    {busy ? <ActivityIndicator color={outline ? T.g : '#fff'} /> : <Ionicons name={icon} size={20} color={outline ? T.g : '#fff'} />}
+    <Text style={{ fontSize: 16, fontWeight: '700', color: outline ? T.g : '#fff' }}>{label}</Text>
   </Pressable>
 );
 const Tick = ({ on, title, sub, color, onPress }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? G : '#B5BDB9'} />
+    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? T.g : '#B5BDB9'} />
     <View style={{ width: 5, alignSelf: 'stretch', borderRadius: 3, backgroundColor: color || '#C9D0CC' }} />
     <View style={{ flex: 1 }}>
       <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '600', color: INK }}>{title}</Text>
@@ -101,8 +102,8 @@ export function ShareModal({ visible, onClose, st, update }) {
               <Text style={{ fontSize: 20, fontWeight: '800', color: INK, marginTop: 6 }}>{st.title || 'My timetable'}</Text>
               <Text style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>{n + ' of ' + total + ' selected. Only ticked items are shared. Your settings and progress are never shared.'}</Text>
               <View style={{ flexDirection: 'row', gap: 18, marginTop: 10 }}>
-                <Pressable onPress={all}><Text style={{ color: G, fontWeight: '700' }}>Select all</Text></Pressable>
-                <Pressable onPress={none}><Text style={{ color: G, fontWeight: '700' }}>Select none</Text></Pressable>
+                <Pressable onPress={all}><Text style={{ color: T.g, fontWeight: '700' }}>Select all</Text></Pressable>
+                <Pressable onPress={none}><Text style={{ color: T.g, fontWeight: '700' }}>Select none</Text></Pressable>
               </View>
               {total === 0 && <Text style={{ color: MUTED, marginTop: 12 }}>Nothing to share yet. Add activities or tasks first.</Text>}
               {st.classes.map((c) => <Tick key={'c' + c.id} on={!off['c' + c.id]} title={c.subject} sub={'Activity \u00B7 ' + fmt12(c.start)} color={c.color} onPress={() => flip('c' + c.id)} />)}
@@ -111,14 +112,14 @@ export function ShareModal({ visible, onClose, st, update }) {
             {code ? (
               <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 18, marginTop: 12, alignItems: 'center' }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED }}>SHARE CODE</Text>
-                <Text selectable style={{ fontSize: 36, fontWeight: '800', letterSpacing: 4, color: G, marginTop: 6 }}>{code}</Text>
+                <Text selectable style={{ fontSize: 36, fontWeight: '800', letterSpacing: 4, color: T.g, marginTop: 6 }}>{code}</Text>
                 <Text style={{ fontSize: 13, color: MUTED, textAlign: 'center', marginTop: 6 }}>Anyone with this code can add a copy of what you shared.</Text>
               </View>
             ) : null}
             {code ? <Big icon="share-social-outline" label="Send the code" onPress={send} /> : null}
             <Big icon={code ? 'refresh-outline' : 'cloud-upload-outline'} label={code ? 'Update shared copy' : 'Create share code'} onPress={publish} busy={busy} outline={!!code} />
             {code ? <Pressable onPress={stop} style={{ padding: 16, alignItems: 'center' }}><Text style={{ color: '#D33', fontWeight: '600' }}>Stop sharing</Text></Pressable> : null}
-            {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Could not') || msg.startsWith('Tick at least') ? '#D33' : '#0B7A55', marginTop: 12 }}>{msg}</Text>}
+            {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Could not') || msg.startsWith('Tick at least') ? '#D33' : T.dark, marginTop: 12 }}>{msg}</Text>}
           </View>
         )}
       </Shell>

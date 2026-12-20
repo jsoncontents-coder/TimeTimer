@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { addDays, dayProgress, parse, ymd } from './data';
 import { fmt12 } from './timefmt';
 import { askUpgrade, Crown } from './plus';
+import { T } from './theme';
 
 const G = '#00C16E';
 const OUTSTANDING = '#00C16E';
@@ -84,12 +85,12 @@ export default function ResultsModal({ st, visible, onClose }) {
               <Text style={head}>TODAY'S ITEMS</Text>
               {r.items.map((it) => (
                 <View key={it.kind + it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-                  <Ionicons name={it.done ? 'checkmark-circle' : 'close-circle'} size={24} color={it.done ? G : '#C9D0CC'} />
+                  <Ionicons name={it.done ? 'checkmark-circle' : 'close-circle'} size={24} color={it.done ? T.g : '#C9D0CC'} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 15, fontWeight: '600', color: it.done ? INK : MUTED }}>{it.title}</Text>
                     <Text style={{ fontSize: 12, color: MUTED }}>{fmt12(it.start) + (it.end !== it.start ? ' - ' + fmt12(it.end) : '')}</Text>
                   </View>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: it.done ? G : '#B5BDB9' }}>{it.done ? 'Done' : 'Not done'}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: it.done ? T.g : '#B5BDB9' }}>{it.done ? 'Done' : 'Not done'}</Text>
                 </View>
               ))}
               {steps > 0 && <Text style={{ fontSize: 13, color: MUTED, marginTop: 8 }}>{'Steps completed: ' + stepsDone + ' of ' + steps}</Text>}
@@ -105,7 +106,7 @@ export default function ResultsModal({ st, visible, onClose }) {
               {week.map((w) => (
                 <View key={w.d} style={{ alignItems: 'center', flex: 1 }}>
                   <Text style={{ fontSize: 10, color: MUTED, marginBottom: 4 }}>{w.total && span === 7 ? w.pct : ''}</Text>
-                  <View style={{ width: span === 7 ? 22 : 6, borderRadius: span === 7 ? 6 : 3, height: Math.max(4, Math.round(w.pct * 0.6)), backgroundColor: !w.total ? '#E3E8E5' : w.pct >= 75 ? G : w.pct >= 40 ? '#F0A030' : '#E5617A' }} />
+                  <View style={{ width: span === 7 ? 22 : 6, borderRadius: span === 7 ? 6 : 3, height: Math.max(4, Math.round(w.pct * 0.6)), backgroundColor: !w.total ? '#E3E8E5' : w.pct >= 75 ? T.g : w.pct >= 40 ? '#F0A030' : '#E5617A' }} />
                   <Text style={{ fontSize: 11, marginTop: 6, fontWeight: w.d === today ? '800' : '500', color: w.d === today ? INK : MUTED }}>{span === 7 ? DOW[parse(w.d).getDay()] : (parse(w.d).getDate() % 5 === 0 ? String(parse(w.d).getDate()) : '')}</Text>
                 </View>
               ))}
@@ -119,7 +120,7 @@ export default function ResultsModal({ st, visible, onClose }) {
               <Ionicons name="chevron-forward" size={20} color="#B5BDB9" />
             </Pressable>
           )}
-          <Pressable onPress={onClose} style={{ marginTop: 18, padding: 15, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
+          <Pressable onPress={onClose} style={{ marginTop: 18, padding: 15, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}>
             <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Close</Text>
           </Pressable>
         </ScrollView>

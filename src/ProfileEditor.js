@@ -5,6 +5,7 @@ import Page from './screens/Page';
 import Avatar from './Avatar';
 import { authApi, useAuth } from './auth';
 import { G } from './ui';
+import { T } from './theme';
 
 const field = { borderWidth: 1, borderColor: '#DDD', borderRadius: 10, padding: 10, fontSize: 16, color: '#222', backgroundColor: '#fff', marginBottom: 8 };
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
@@ -15,8 +16,8 @@ const Card = ({ title, current, open, onToggle, children }) => (
       <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', letterSpacing: 1, color: '#7A8580' }}>{title}</Text>
       {!!onToggle && (
         <Pressable onPress={onToggle} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Ionicons name={open ? 'close' : 'create-outline'} size={16} color={G} />
-          <Text style={{ color: G, fontWeight: '700' }}>{open ? 'Cancel' : 'Edit'}</Text>
+          <Ionicons name={open ? 'close' : 'create-outline'} size={16} color={T.g} />
+          <Text style={{ color: T.g, fontWeight: '700' }}>{open ? 'Cancel' : 'Edit'}</Text>
         </Pressable>
       )}
     </View>
@@ -25,11 +26,11 @@ const Card = ({ title, current, open, onToggle, children }) => (
   </View>
 );
 const Btn = ({ label, onPress, busy }) => (
-  <Pressable disabled={busy} onPress={onPress} style={{ padding: 13, borderRadius: 12, backgroundColor: G, alignItems: 'center' }}>
+  <Pressable disabled={busy} onPress={onPress} style={{ padding: 13, borderRadius: 12, backgroundColor: T.g, alignItems: 'center' }}>
     {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>{label}</Text>}
   </Pressable>
 );
-const Note = ({ m }) => (m ? <Text style={{ marginTop: 8, color: m.ok ? '#0B7A55' : '#D33' }}>{m.t}</Text> : null);
+const Note = ({ m }) => (m ? <Text style={{ marginTop: 8, color: m.ok ? T.dark : '#D33' }}>{m.t}</Text> : null);
 const In = (p) => <TextInput placeholderTextColor="#999" autoCapitalize="none" autoCorrect={false} style={field} {...p} />;
 
 export default function ProfileEditor({ visible, onClose, st, update }) {

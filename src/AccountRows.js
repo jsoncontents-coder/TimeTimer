@@ -8,12 +8,13 @@ import { PlusModal } from './Paywall';
 import { askUpgrade, Crown } from './plus';
 import Avatar from './Avatar';
 import ProfileEditor from './ProfileEditor';
+import { T } from './theme';
 
 const G = '#00C16E';
 
 const Row = ({ icon, title, sub, onPress, danger, crown }) => (
   <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14, marginBottom: 8 }}>
-    <Ionicons name={icon} size={24} color={danger ? '#D33' : G} />
+    <Ionicons name={icon} size={24} color={danger ? '#D33' : T.g} />
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: danger ? '#D33' : '#222' }}>{title}</Text>
@@ -43,9 +44,9 @@ export default function AccountRows({ st, update, goTime }) {
         <Pressable disabled={!user} onPress={() => setProf(true)} style={{ alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
             <Text style={{ fontSize: 17, fontWeight: '700', color: '#1C2421' }}>{user ? (user.displayName || user.email) : 'Your profile'}</Text>
-            {!!user && <Ionicons name="create-outline" size={17} color="#00C16E" />}
+            {!!user && <Ionicons name="create-outline" size={17} color={T.g} />}
           </View>
-          <Text style={{ fontSize: 12, color: '#00C16E', marginTop: 2, fontWeight: '600' }}>{user ? 'Edit profile' : 'Sign in to edit your profile'}</Text>
+          <Text style={{ fontSize: 12, color: T.g, marginTop: 2, fontWeight: '600' }}>{user ? 'Edit profile' : 'Sign in to edit your profile'}</Text>
         </Pressable>
       </View>
       <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>ACCOUNT AND SHARING</Text>

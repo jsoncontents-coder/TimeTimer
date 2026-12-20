@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import { classesFor, taskOn, ymd, dayProgress, streakOf } from './data';
 import ResultsModal, { Cheer } from './Results';
+import { T } from './theme';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -123,11 +124,11 @@ export default function CoachHost({ st, update, ready }) {
         <Pressable style={overlay} onPress={() => setCoach(null)}>
           <Pressable onPress={() => {}} style={sheet}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="school" size={24} color={G} />
+              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: T.light, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="school" size={24} color={T.g} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: G }}>COACH</Text>
+                <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: T.g }}>COACH</Text>
                 <Text style={{ fontSize: 18, fontWeight: '700', color: INK }}>{coach && coach.kind === 'c' ? 'Nice plan! Make it work' : 'Task added. Set it up to win'}</Text>
               </View>
             </View>
@@ -152,8 +153,8 @@ export default function CoachHost({ st, update, ready }) {
             <Text style={{ fontSize: 14, color: MUTED, marginTop: 4, marginBottom: 14 }}>Plan better, follow through, and build a habit.</Text>
             {[['create-outline', 'Plan it', 'Add activities and tasks. The coach checks each one and shares quick tips.'], ['checkmark-circle-outline', 'Follow it', 'Open the Today tab and tick items off as you finish them. There are no start reminders: you remind the app.'], ['trophy-outline', 'Celebrate', 'Finish your whole plan for a celebration. If you are close, you will get a nudge.']].map(([icon, t, d]) => (
               <View key={t} style={{ flexDirection: 'row', gap: 14, marginBottom: 14 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#E6F9F0', alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={icon} size={24} color={G} />
+                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: T.light, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={icon} size={24} color={T.g} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: INK }}>{t}</Text>
@@ -167,7 +168,7 @@ export default function CoachHost({ st, update, ready }) {
       </Modal>
 
       <Modal visible={!!party} animationType="fade" onRequestClose={() => setParty(null)}>
-        <View style={{ flex: 1, backgroundColor: G, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+        <View style={{ flex: 1, backgroundColor: T.g, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           <Confetti />
           <Text style={{ fontSize: 88 }}>{'\uD83C\uDFC6'}</Text>
           <Text style={{ fontSize: 32, fontWeight: '800', color: '#fff', textAlign: 'center', marginTop: 12 }}>Plan complete!</Text>
@@ -183,7 +184,7 @@ export default function CoachHost({ st, update, ready }) {
             <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>See my results</Text>
           </Pressable>
           <Pressable onPress={() => setParty(null)} style={{ marginTop: 14, backgroundColor: '#fff', paddingVertical: 15, paddingHorizontal: 40, borderRadius: 16 }}>
-            <Text style={{ color: G, fontWeight: '800', fontSize: 18 }}>Keep it up</Text>
+            <Text style={{ color: T.g, fontWeight: '800', fontSize: 18 }}>Keep it up</Text>
           </Pressable>
         </View>
       </Modal>
