@@ -8,16 +8,28 @@ const WIDTHS = [118, 74, 74, 150, 150, 200];
 const w = (i) => WIDTHS[i] || 130;
 
 const Label = ({ t }) => <Text style={{ fontSize: 13, color: '#777', marginTop: 14, marginBottom: 8 }}>{t}</Text>;
-const Swatches = ({ label, value, onPick }) => (
-  <View style={{ marginBottom: 10 }}>
-    <Text style={{ fontSize: 14, fontWeight: '600', color: '#222', marginBottom: 6 }}>{label}</Text>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {COLORS.map((c) => (
-        <Pressable key={c} onPress={() => onPick(c)} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c, borderWidth: value === c ? 3 : 1, borderColor: value === c ? G : '#C9D0CC' }} />
-      ))}
+const Swatches = ({ label, value, onPick }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ marginBottom: 10 }}>
+      <Pressable onPress={() => setOpen((current) => !current)} accessibilityRole="button" accessibilityLabel={open ? 'Hide ' + label + ' options' : 'Change ' + label}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: '#222' }}>{label}</Text>
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: value, borderWidth: 1, borderColor: '#C9D0CC' }} />
+          <Text style={{ marginLeft: 'auto', color: G, fontWeight: '600' }}>{open ? 'Hide colors' : 'Change color'}</Text>
+        </View>
+      </Pressable>
+      {open && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+          {COLORS.map((c) => (
+            <Pressable key={c} onPress={() => onPick(c)} accessibilityRole="button" accessibilityLabel={label + ' ' + c}
+              style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c, borderWidth: value === c ? 3 : 1, borderColor: value === c ? G : '#C9D0CC' }} />
+          ))}
+        </View>
+      )}
     </View>
-  </View>
-);
+  );
+};
 const Segment = ({ label, value, onPick }) => (
   <View style={{ marginBottom: 10 }}>
     <Text style={{ fontSize: 14, fontWeight: '600', color: '#222', marginBottom: 6 }}>{label}</Text>

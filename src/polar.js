@@ -36,13 +36,13 @@ export default function PolarHost({ st, update }) {
 
   useEffect(() => {
     if (!polarReady() || !ready) return undefined;
-    if (!uid || !db) { update({ plusPolar: false }); return undefined; }
+    if (!uid || !db) { update({ plusPolar: false, plusPolarYearly: false }); return undefined; }
     return onSnapshot(
       doc(db, 'plus', uid),
       (s) => {
         const d = s.exists() ? s.data() : null;
         const on = !!(d && d.active && (!d.until || new Date(d.until).getTime() > Date.now()));
-        update({ plusPolar: on });
+        update({ plusPolar: on, plusPolarYearly: on && d.interval === 'year' });
       },
       () => {} // offline: keep what we have
     );

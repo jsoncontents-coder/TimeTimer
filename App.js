@@ -21,13 +21,15 @@ import BillingHost from './src/billing';
 import PolarHost from './src/polar';
 import UpgradeHost from './src/UpgradeHost';
 import { atLimit, askUpgrade } from './src/plus';
+import { applyTheme } from './src/theme';
 
 const TABS = [['today', 'Today', 'today-outline'], ['time', 'Timetable', 'calendar-outline'], ['tasks', 'Tasks', 'checkbox-outline'], ['settings', 'Settings', 'settings-outline'], ['more', 'More', 'ellipsis-horizontal']];
 
 function Main() {
   const [st0, setSt] = useState(initial);
   // Learning mode is a Plus feature: without Plus it is switched off everywhere.
-  const st = useMemo(() => (st0.learnMode && !st0.plus ? { ...st0, learnMode: false } : st0), [st0]);
+  const st = useMemo(() => ({ ...st0, learnMode: st0.plus ? st0.learnMode : false, yearly: !!(st0.plus && (st0.plusYearly || st0.plusPolarYearly)) }), [st0]);
+  applyTheme(st.yearly ? st.appTheme : 'green');
   const [ready, setReady] = useState(false);
   const [splash, setSplash] = useState(true);
   const [date, setDate] = useState(ymd(new Date()));
@@ -38,7 +40,7 @@ function Main() {
   const lastDay = useRef(ymd(new Date()));
   useEffect(() => { load().then((s) => { setSt(s); setReady(true); }); setupAlarms().catch(() => {}); }, []);
   useEffect(() => { if (ready) save(st); }, [st, ready]);
-  useEffect(() => { if (ready) scheduleAll(st).catch(() => {}); }, [st.classes, st.tasks, st.lead, st.remind, st.snooze, st.alarmMode, st.notifyEnd, st.showNextTask, st.timeMode, st.classStyle, st.taskStyle, st.widgetTheme, st.widgetContent, st.learnMode, st.doneAct, ready, tick]);
+  useEffect(() => { if (ready) scheduleAll(st).catch(() => {}); }, [st.classes, st.tasks, st.lead, st.remind, st.snooze, st.alarmMode, st.notifyEnd, st.showNextTask, st.timeMode, st.classStyle, st.taskStyle, st.widgetTheme, st.widgetContent, st.widgetFx, st.yearly, st.learnMode, st.doneAct, ready, tick]);
   useEffect(() => {
     const roll = (force) => {
       const t = ymd(new Date());

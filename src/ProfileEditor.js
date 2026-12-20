@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Page from './screens/Page';
 import Avatar from './Avatar';
 import { authApi, useAuth } from './auth';
 import { G } from './ui';
 
 const field = { borderWidth: 1, borderColor: '#DDD', borderRadius: 10, padding: 10, fontSize: 16, color: '#222', backgroundColor: '#fff', marginBottom: 8 };
-const Card = ({ title, children }) => (
+const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+const Card = ({ title, current, open, onToggle, children }) => (
   <View style={{ backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 12 }}>
-    <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: '#7A8580', marginBottom: 10 }}>{title}</Text>
-    {children}
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', letterSpacing: 1, color: '#7A8580' }}>{title}</Text>
+      {!!onToggle && (
+        <Pressable onPress={onToggle} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Ionicons name={open ? 'close' : 'create-outline'} size={16} color={G} />
+          <Text style={{ color: G, fontWeight: '700' }}>{open ? 'Cancel' : 'Edit'}</Text>
+        </Pressable>
+      )}
+    </View>
+    {current !== undefined && <Text style={{ fontSize: 16, color: '#222', marginTop: 8 }}>{current || 'Not set'}</Text>}
+    {open && <View style={{ marginTop: 12 }}>{children}</View>}
   </View>
 );
 const Btn = ({ label, onPress, busy }) => (
@@ -18,73 +30,130 @@ const Btn = ({ label, onPress, busy }) => (
   </Pressable>
 );
 const Note = ({ m }) => (m ? <Text style={{ marginTop: 8, color: m.ok ? '#0B7A55' : '#D33' }}>{m.t}</Text> : null);
+const In = (p) => <TextInput placeholderTextColor="#999" autoCapitalize="none" autoCorrect={false} style={field} {...p} />;
 
 export default function ProfileEditor({ visible, onClose, st, update }) {
   const { user } = useAuth();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [cur, setCur] = useState('');
-  const [pw, setPw] = useState('');
-  const [pw2, setPw2] = useState('');
+  const [open, setOpen] = useState(null);
+  const [f, setF] = useState({});
   const [busy, setBusy] = useState('');
   const [m, setM] = useState({});
   const pass = authApi.hasPassword(user);
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
 
-  useEffect(() => { if (visible && user) { setName(user.displayName || ''); setEmail(''); setCur(''); setPw(''); setPw2(''); setM({}); } }, [visible, user]);
+  useEffect(() => { if (visible) { setOpen(null); setF({}); setM({}); } }, [visible, user]);
   if (!user) return null;
+  const toggle = (k) => () => { setOpen(open === k ? null : k); setF({}); setM({}); };
+  const fail = (k, t) => setM((x) => ({ ...x, [k]: { ok: false, t } }));
 
   const run = async (key, fn, okText) => {
     setBusy(key);
     setM((x) => ({ ...x, [key]: null }));
-    try { await fn(); setM((x) => ({ ...x, [key]: { ok: true, t: okText } })); }
-    catch (e) { setM((x) => ({ ...x, [key]: { ok: false, t: authApi.nice(e) } })); }
+    try { await fn(); setM((x) => ({ ...x, [key]: { ok: true, t: okText } })); setOpen(null); setF({}); }
+    catch (e) { fail(key, authApi.nice(e)); }
     finally { setBusy(''); }
   };
-  const saveName = () => (name.trim() ? run('name', () => authApi.updateName(name), 'Name saved.') : setM((x) => ({ ...x, name: { ok: false, t: 'Type a name.' } })));
+
+  const curName = user.displayName || '';
+  const nameDirty = !!(f.name || '').trim() && (f.name || '').trim() !== curName;
+  const saveName = () => {
+    if (curName && !same(f.oldName, curName)) return fail('name', 'The old name you typed does not match.');
+    run('name', () => authApi.updateName(f.name), 'Name saved.');
+  };
+
+  const curAbout = st.about || '';
+  const aboutDirty = f.about !== undefined && f.about !== curAbout;
+  const saveAbout = () => {
+    if (curAbout && !same(f.oldAbout, curAbout)) return fail('about', 'The old note you typed does not match.');
+    update({ about: f.about || '' });
+    setM((x) => ({ ...x, about: { ok: true, t: 'Saved.' } }));
+    setOpen(null);
+    setF({});
+  };
+
+  const emailDirty = !!(f.email || '').trim() && !same(f.email, user.email);
   const saveEmail = () => {
-    if (!email.trim() || !cur) return setM((x) => ({ ...x, email: { ok: false, t: 'Type the new email and your current password.' } }));
-    run('email', () => authApi.changeEmail(cur, email), 'Check your new email and tap the link to confirm the change.');
+    if (!same(f.oldEmail, user.email)) return fail('email', 'The old email you typed does not match.');
+    if (!f.cur) return fail('email', 'Type your current password.');
+    run('email', () => authApi.changeEmail(f.cur, f.email), 'Check your new email and tap the link to confirm the change.');
   };
+
+  const pwDirty = !!f.pw;
   const savePw = () => {
-    if (pw.length < 6) return setM((x) => ({ ...x, pw: { ok: false, t: 'Use a password with at least 6 characters.' } }));
-    if (pw !== pw2) return setM((x) => ({ ...x, pw: { ok: false, t: 'The two passwords do not match.' } }));
-    if (pass && !cur) return setM((x) => ({ ...x, pw: { ok: false, t: 'Type your current password.' } }));
-    run('pw', () => (pass ? authApi.changePassword(cur, pw) : authApi.setPassword(pw)), pass ? 'Password changed.' : 'Password set. You can now sign in with your email too.');
+    if (pass && !f.cur) return fail('pw', 'Type your current password.');
+    if (!pass && !same(f.oldEmail, user.email)) return fail('pw', 'Type your account email to confirm.');
+    if ((f.pw || '').length < 6) return fail('pw', 'Use a password with at least 6 characters.');
+    if (f.pw !== f.pw2) return fail('pw', 'The two passwords do not match.');
+    run('pw', () => (pass ? authApi.changePassword(f.cur, f.pw) : authApi.setPassword(f.pw)), pass ? 'Password changed.' : 'Password set. You can now sign in with your email too.');
   };
+
+  const deleteAccount = () => Alert.alert(
+    'Delete your account?',
+    'This permanently deletes your account, shared timetables, and cloud backup. This cannot be undone.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete account', style: 'destructive', onPress: async () => {
+        setBusy('delete');
+        try {
+          await authApi.remove();
+          update({ shareCode: null, plus: false, plusYearly: false, plusPolar: false, plusPolarYearly: false });
+          onClose();
+          Alert.alert('Account deleted', 'Your account has been removed.');
+        } catch (e) {
+          Alert.alert('Could not delete account', authApi.nice(e));
+        } finally {
+          setBusy('');
+        }
+      } },
+    ],
+  );
 
   return (
     <Page visible={visible} title="Edit profile" onClose={onClose}>
       <View style={{ alignItems: 'center', marginBottom: 14 }}>
         <Avatar size={96} editable />
-        <Text style={{ fontSize: 12, color: '#7A8580', marginTop: 8 }}>Tap + to change your picture. It stays on this phone.</Text>
       </View>
-      <Card title="NAME">
-        <TextInput value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor="#999" maxLength={40} style={field} />
-        <Btn label="Save name" onPress={saveName} busy={busy === 'name'} />
+      <Text style={{ fontSize: 13, color: '#555', marginBottom: 10 }}>Enter the current value before saving a change.</Text>
+
+      <Card title="NAME" current={curName} open={open === 'name'} onToggle={toggle('name')}>
+        {!!curName && <In value={f.oldName || ''} onChangeText={set('oldName')} placeholder="Type your current name" />}
+        <In value={f.name || ''} onChangeText={set('name')} placeholder="New name" maxLength={40} autoCapitalize="words" />
+        {nameDirty && <Btn label="Save name" onPress={saveName} busy={busy === 'name'} />}
         <Note m={m.name} />
       </Card>
-      <Card title="ABOUT ME (OPTIONAL)">
-        <TextInput value={st.about || ''} onChangeText={(v) => update({ about: v })} placeholder="School, work or a short note" placeholderTextColor="#999" maxLength={120} multiline style={[field, { minHeight: 60, textAlignVertical: 'top' }]} />
-        <Text style={{ fontSize: 12, color: '#7A8580' }}>Saved on this phone.</Text>
+      {open !== 'name' && <Note m={m.name} />}
+
+      <Card title="ABOUT ME (OPTIONAL)" current={curAbout} open={open === 'about'} onToggle={toggle('about')}>
+        {!!curAbout && <In value={f.oldAbout || ''} onChangeText={set('oldAbout')} placeholder="Type your current note" />}
+        <In value={f.about ?? ''} onChangeText={set('about')} placeholder="School, work or a short note" maxLength={120} multiline />
+        {aboutDirty && <Btn label="Save" onPress={saveAbout} />}
+        <Note m={m.about} />
       </Card>
-      <Card title="EMAIL">
-        <Text style={{ fontSize: 15, color: '#222', marginBottom: 8 }}>{user.email}</Text>
-        {pass ? (
-          <>
-            <TextInput value={email} onChangeText={setEmail} placeholder="New email" placeholderTextColor="#999" autoCapitalize="none" keyboardType="email-address" autoCorrect={false} style={field} />
-            <TextInput value={cur} onChangeText={setCur} placeholder="Current password" placeholderTextColor="#999" secureTextEntry autoCapitalize="none" style={field} />
-            <Btn label="Change email" onPress={saveEmail} busy={busy === 'email'} />
-            <Note m={m.email} />
-          </>
-        ) : <Text style={{ fontSize: 13, color: '#7A8580' }}>This email comes from your Google account. Set a password below to use it for email sign-in too.</Text>}
+      {open !== 'about' && <Note m={m.about} />}
+
+      <Card title="EMAIL" current={user.email} open={open === 'email'} onToggle={pass ? toggle('email') : null}>
+        <In value={f.oldEmail || ''} onChangeText={set('oldEmail')} placeholder="Type your current email" keyboardType="email-address" />
+        <In value={f.email || ''} onChangeText={set('email')} placeholder="New email" keyboardType="email-address" />
+        <In value={f.cur || ''} onChangeText={set('cur')} placeholder="Current password" secureTextEntry />
+        {emailDirty && <Btn label="Change email" onPress={saveEmail} busy={busy === 'email'} />}
+        <Note m={m.email} />
       </Card>
-      <Card title={pass ? 'CHANGE PASSWORD' : 'SET A PASSWORD'}>
-        {pass && <TextInput value={cur} onChangeText={setCur} placeholder="Current password" placeholderTextColor="#999" secureTextEntry autoCapitalize="none" style={field} />}
-        <TextInput value={pw} onChangeText={setPw} placeholder="New password" placeholderTextColor="#999" secureTextEntry autoCapitalize="none" style={field} />
-        <TextInput value={pw2} onChangeText={setPw2} placeholder="Repeat new password" placeholderTextColor="#999" secureTextEntry autoCapitalize="none" style={field} />
-        <Btn label={pass ? 'Change password' : 'Set password'} onPress={savePw} busy={busy === 'pw'} />
+      {!pass && <Text style={{ fontSize: 12, color: '#7A8580', marginTop: -6, marginBottom: 12 }}>This email comes from your Google account.</Text>}
+
+      <Card title={pass ? 'PASSWORD' : 'SET A PASSWORD'} current={pass ? 'Password set' : 'No password yet'} open={open === 'pw'} onToggle={toggle('pw')}>
+        {pass
+          ? <In value={f.cur || ''} onChangeText={set('cur')} placeholder="Current password" secureTextEntry />
+          : <In value={f.oldEmail || ''} onChangeText={set('oldEmail')} placeholder="Type your account email to confirm" keyboardType="email-address" />}
+        <In value={f.pw || ''} onChangeText={set('pw')} placeholder="New password" secureTextEntry />
+        <In value={f.pw2 || ''} onChangeText={set('pw2')} placeholder="Repeat new password" secureTextEntry />
+        {pwDirty && <Btn label={pass ? 'Change password' : 'Set password'} onPress={savePw} busy={busy === 'pw'} />}
         <Note m={m.pw} />
       </Card>
+      {open !== 'pw' && <Note m={m.pw} />}
+
+      <Pressable disabled={!!busy} onPress={deleteAccount} style={{ borderWidth: 1, borderColor: '#D33', padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 8, marginBottom: 24 }}>
+        <Text style={{ color: '#D33', fontWeight: '700', fontSize: 15 }}>{busy === 'delete' ? 'Deleting account…' : 'Delete account'}</Text>
+      </Pressable>
     </Page>
   );
 }

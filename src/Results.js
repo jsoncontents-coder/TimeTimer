@@ -7,10 +7,11 @@ import { fmt12 } from './timefmt';
 import { askUpgrade, Crown } from './plus';
 
 const G = '#00C16E';
+const OUTSTANDING = '#00C16E';
 const INK = '#1C2421';
 const MUTED = '#7A8580';
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const grade = (p) => (p >= 90 ? ['Outstanding', '#00C16E'] : p >= 75 ? ['Great', '#22A06B'] : p >= 60 ? ['Good', '#3B82F6'] : p >= 40 ? ['Keep building', '#F0A030'] : ['Fresh start', '#E5617A']);
+const grade = (p) => (p >= 90 ? ['Outstanding', OUTSTANDING] : p >= 75 ? ['Great', '#22A06B'] : p >= 60 ? ['Good', '#3B82F6'] : p >= 40 ? ['Keep building', '#F0A030'] : ['Fresh start', '#E5617A']);
 const note = (p, total) => {
   if (!total) return 'No plan for today yet. Add activities or tasks with a time.';
   if (p === 100) return 'Perfect day! Every planned item is done.';

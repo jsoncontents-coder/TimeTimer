@@ -7,6 +7,7 @@ import { askOne, readStatus } from '../PermissionGate';
 import { askUpgrade, Crown } from '../plus';
 import { applySound, clearAlarmSound, pickSoundFile, previewSound, stopPreview } from '../sound';
 import Page from './Page';
+import Appearance from '../Appearance';
 
 const INK = '#1C2421';
 const MUTED = '#7A8580';
@@ -80,6 +81,7 @@ const OptRow = ({ label, sub, selected, onPress }) => (
 export default function Settings({ st, update }) {
   const [sheet, setSheet] = useState(null);
   const [rem, setRem] = useState(false);
+  const [permPage, setPermPage] = useState(false);
   const [snd, setSnd] = useState(null);
   const [perm, setPerm] = useState({ notif: true, exact: true, fullScreen: true, battery: true });
   const refresh = useCallback(() => { readStatus().then(setPerm).catch(() => {}); }, []);
@@ -89,6 +91,7 @@ export default function Settings({ st, update }) {
     return () => sub.remove();
   }, [refresh]);
   const on = st.remind !== false;
+  const allowed = Object.values(perm).every(Boolean);
   const pick = (key, icon, color) => <NavRow icon={icon} color={color} title={PICKS[key].title} value={labelOf(key, st)} onPress={() => setSheet(key)} />;
   const wcolor = WCOLORS.find((c) => c[0] === (st.widgetTheme ?? 'green')) || WCOLORS[0];
   const P = sheet && PICKS[sheet];
@@ -113,6 +116,8 @@ export default function Settings({ st, update }) {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
         <Card>
           <NavRow icon="notifications-outline" color={G} title="Reminders" value={st.learnMode ? 'Paused' : on ? 'On' : 'Off'} onPress={() => setRem(true)} />
+          <Sep />
+          <NavRow icon="shield-checkmark-outline" color="#3B82F6" title="Permissions" value={allowed ? 'All allowed' : 'Some need attention'} onPress={() => setPermPage(true)} />
         </Card>
 
         <Head t="DISPLAY" />
@@ -120,6 +125,8 @@ export default function Settings({ st, update }) {
           {pick('time', 'time-outline', '#3B82F6')}<Sep />
           <SwitchRow icon="list-outline" color="#00C16E" title="Show next task" sub="On the Today tab and the widget" value={st.showNextTask !== false} onChange={(v) => update({ showNextTask: v })} />
         </Card>
+
+        <Appearance st={st} update={update} />
 
         <Head t="HOME SCREEN WIDGET" />
         <Card>
@@ -153,18 +160,20 @@ export default function Settings({ st, update }) {
           <SwitchRow icon="timer-outline" color="#00C16E" title="Notify when a time is over" sub="A banner when an activity or task ends" value={st.notifyEnd !== false} onChange={(v) => update({ notifyEnd: v })} />
         </Card>
 
-        <Head t="PERMISSIONS" />
+        <Pressable onPress={async () => { await testReminder(st.alarmMode ?? 'both'); }} style={{ marginTop: 24, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+          <Ionicons name="flash-outline" size={20} color={G} />
+          <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
+        </Pressable>
+      </Page>
+
+      <Page visible={permPage} title="Permissions" onClose={() => setPermPage(false)}>
+        <Text style={{ fontSize: 14, color: '#555', lineHeight: 21, marginBottom: 4 }}>Reminders only work on time when these are allowed. Tap one to allow it.</Text>
         <Card>
           <PermRow icon="notifications-outline" title="Notifications" ok={perm.notif} onPress={() => askOne('notif')} /><Sep />
           <PermRow icon="alarm-outline" title="Alarms and reminders" ok={perm.exact} onPress={() => askOne('exact')} /><Sep />
           <PermRow icon="phone-portrait-outline" title="Full-screen reminders" ok={perm.fullScreen} onPress={() => askOne('fullScreen')} /><Sep />
           <PermRow icon="battery-charging-outline" title="Battery" ok={perm.battery} onPress={() => askOne('battery')} />
         </Card>
-
-        <Pressable onPress={async () => { await testReminder(st.alarmMode ?? 'both'); }} style={{ marginTop: 24, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: G, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-          <Ionicons name="flash-outline" size={20} color={G} />
-          <Text style={{ color: G, fontWeight: '700', fontSize: 16 }}>Send a test reminder</Text>
-        </Pressable>
       </Page>
 
       <Modal visible={!!snd} transparent animationType="fade" onRequestClose={closeSnd}>

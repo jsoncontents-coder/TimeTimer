@@ -60,6 +60,7 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
           active,
           until: end ? new Date(end).toISOString() : null,
           status: d.status || null,
+          interval: d.recurringInterval || d.recurring_interval || null,
           subscriptionId: d.id,
           source: 'polar',
           updatedAt: new Date(),

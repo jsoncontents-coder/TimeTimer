@@ -72,6 +72,34 @@ class TaskWidget : AppWidgetProvider() {
       else -> R.drawable.tt_widget_bg
     }
 
+    private fun fxColor(theme: String): Int = when (theme) {
+      "blue" -> 0xFF9CC4FF.toInt()
+      "purple" -> 0xFFD3B8FF.toInt()
+      "red" -> 0xFFFFA3B6.toInt()
+      "dark" -> 0xFFC9DCD3.toInt()
+      else -> 0xFF7DFFC4.toInt()
+    }
+
+    private val FX = mapOf(
+      "eclipse" to Pair(R.id.tt_fx_eclipse, 8),
+      "orbit" to Pair(R.id.tt_fx_orbit, 8),
+      "neon" to Pair(R.id.tt_fx_neon, 6)
+    )
+
+    private fun applyFx(c: Context, rv: RemoteViews, fx: String, theme: String) {
+      val color = fxColor(theme)
+      for ((name, p) in FX) {
+        val on = name == fx
+        rv.setViewVisibility(p.first, if (on) View.VISIBLE else View.GONE)
+        if (on) {
+          for (i in 0 until p.second) {
+            val id = c.resources.getIdentifier("tt_fx_${name}_$i", "id", c.packageName)
+            if (id != 0) rv.setInt(id, "setColorFilter", color)
+          }
+        }
+      }
+    }
+
     fun refresh(c: Context) {
       val mgr = AppWidgetManager.getInstance(c)
       val ids = mgr.getAppWidgetIds(ComponentName(c, TaskWidget::class.java))
@@ -80,6 +108,7 @@ class TaskWidget : AppWidgetProvider() {
       val h24 = data.optBoolean("h24", false)
       val theme = data.optString("theme", "green")
       val content = data.optString("content", "task")
+      val fx = data.optString("fx", "none")
       val items = data.optJSONArray("items")
       val now = System.currentTimeMillis()
       var title: String? = null
@@ -103,6 +132,7 @@ class TaskWidget : AppWidgetProvider() {
         val pad = ((if (hDp < 60) 8 else 12) * d).toInt()
         val rv = RemoteViews(c.packageName, R.layout.tt_widget)
         rv.setInt(R.id.tt_root, "setBackgroundResource", bg(theme))
+        applyFx(c, rv, fx, theme)
         rv.setViewPadding(R.id.tt_root, pad, pad, pad, pad)
         rv.setTextViewTextSize(R.id.tt_label, TypedValue.COMPLEX_UNIT_SP, 10f * sc)
         rv.setTextViewTextSize(R.id.tt_title, TypedValue.COMPLEX_UNIT_SP, 16f * sc)
@@ -112,7 +142,9 @@ class TaskWidget : AppWidgetProvider() {
         rv.setViewVisibility(R.id.tt_when, if (hDp >= 105) View.VISIBLE else View.GONE)
         rv.setTextViewText(R.id.tt_label, if (kind == "activity") "NEXT ACTIVITY" else "NEXT TASK")
         if (open != null) {
-          rv.setOnClickPendingIntent(R.id.tt_root, PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+          val tap = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+          rv.setOnClickPendingIntent(R.id.tt_root, tap)
+          rv.setOnClickPendingIntent(R.id.tt_wrap, tap)
         }
         if (!enabled) {
           rv.setTextViewText(R.id.tt_title, "Hidden")

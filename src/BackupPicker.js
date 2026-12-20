@@ -39,8 +39,8 @@ export default function BackupPicker({ visible, mode, st, update, goTime, onClos
   const go = async () => {
     if (!ids.length) return setMsg('Tick at least one thing.');
     if (restoring) {
-      return Alert.alert('Restore the ticked items?', 'They replace what is on this phone now. Things you did not tick stay as they are.', [
-        { text: 'Restore', style: 'destructive', onPress: () => { update(patchFor(data, ids)); onClose(); if (ids.includes('classes') || ids.includes('tasks')) goTime(); Alert.alert('Restored', 'Your selection is back on this phone.'); } },
+      return Alert.alert('Restore the ticked items?', 'They replace your current items. Groups you did not tick stay unchanged.', [
+        { text: 'Restore', style: 'destructive', onPress: () => { update(patchFor(data, ids)); onClose(); if (ids.includes('classes') || ids.includes('tasks')) goTime(); Alert.alert('Restored', 'Your selection has been restored.'); } },
         { text: 'Cancel', style: 'cancel' },
       ]);
     }

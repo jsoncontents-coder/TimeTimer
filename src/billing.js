@@ -19,10 +19,14 @@ export async function initBilling(uid) {
 }
 
 export const hasPlus = (info) => !!(info && info.entitlements && info.entitlements.active && info.entitlements.active[ENTITLEMENT]);
+export const isYearly = (info) => {
+  const e = info && info.entitlements && info.entitlements.active && info.entitlements.active[ENTITLEMENT];
+  return !!(e && /year|annual/i.test(e.productIdentifier || ''));
+};
 
 export function watchPlus(cb) {
   if (!billingReady()) return () => {};
-  const fn = (info) => cb(hasPlus(info));
+  const fn = (info) => cb(hasPlus(info), isYearly(info));
   Purchases.addCustomerInfoUpdateListener(fn);
   Purchases.getCustomerInfo().then(fn).catch(() => {});
   return () => { try { Purchases.removeCustomerInfoUpdateListener(fn); } catch (e) {} };
@@ -49,7 +53,7 @@ export default function BillingHost({ update }) {
     let off = () => {};
     let alive = true;
     initBilling(uid)
-      .then(() => { if (alive) off = watchPlus((plus) => update({ plus })); })
+      .then(() => { if (alive) off = watchPlus((plus, yearly) => update({ plus, plusYearly: plus && yearly })); })
       .catch(() => {});
     return () => { alive = false; off(); };
   }, [ready, uid]);

@@ -1,40 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-  android:id="@+id/tt_root"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/tt_wrap"
   android:layout_width="match_parent"
-  android:layout_height="match_parent"
-  android:orientation="vertical"
-  android:gravity="center_vertical"
-  android:padding="12dp"
-  android:background="@drawable/tt_widget_bg">
-  <TextView
-    android:id="@+id/tt_label"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="NEXT TASK"
-    android:textColor="#CCFFFFFF"
-    android:textSize="10sp"
-    android:textStyle="bold"/>
-  <TextView
-    android:id="@+id/tt_title"
+  android:layout_height="match_parent">
+  <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tt_root"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:textColor="#FFFFFF"
-    android:textSize="16sp"
-    android:textStyle="bold"
-    android:maxLines="2"
-    android:ellipsize="end"/>
-  <Chronometer
-    android:id="@+id/tt_count"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:textColor="#FFFFFF"
-    android:textSize="20sp"
-    android:textStyle="bold"/>
-  <TextView
-    android:id="@+id/tt_when"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:textColor="#E6FFFFFF"
-    android:textSize="11sp"/>
-</LinearLayout>
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:background="@drawable/tt_widget_bg">
+    <TextView
+      android:id="@+id/tt_label"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="NEXT TASK"
+      android:textColor="#CCFFFFFF"
+      android:textSize="10sp"
+      android:textStyle="bold"/>
+    <TextView
+      android:id="@+id/tt_title"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:textColor="#FFFFFF"
+      android:textSize="16sp"
+      android:textStyle="bold"
+      android:maxLines="2"
+      android:ellipsize="end"/>
+    <Chronometer
+      android:id="@+id/tt_count"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textColor="#FFFFFF"
+      android:textSize="20sp"
+      android:textStyle="bold"/>
+    <TextView
+      android:id="@+id/tt_when"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:textColor="#E6FFFFFF"
+      android:textSize="11sp"/>
+  </LinearLayout>
+  <ViewFlipper android:id="@+id/tt_fx_eclipse" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="420" android:visibility="gone">
+    <ImageView android:id="@+id/tt_fx_eclipse_0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_0"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_1"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_2"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_3"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_4"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_5"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_6"/>
+    <ImageView android:id="@+id/tt_fx_eclipse_7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_eclipse_7"/>
+  </ViewFlipper>
+  <ViewFlipper android:id="@+id/tt_fx_orbit" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="300" android:visibility="gone">
+    <ImageView android:id="@+id/tt_fx_orbit_0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_0"/>
+    <ImageView android:id="@+id/tt_fx_orbit_1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_1"/>
+    <ImageView android:id="@+id/tt_fx_orbit_2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_2"/>
+    <ImageView android:id="@+id/tt_fx_orbit_3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_3"/>
+    <ImageView android:id="@+id/tt_fx_orbit_4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_4"/>
+    <ImageView android:id="@+id/tt_fx_orbit_5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_5"/>
+    <ImageView android:id="@+id/tt_fx_orbit_6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_6"/>
+    <ImageView android:id="@+id/tt_fx_orbit_7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_orbit_7"/>
+  </ViewFlipper>
+  <ViewFlipper android:id="@+id/tt_fx_neon" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="260" android:visibility="gone">
+    <ImageView android:id="@+id/tt_fx_neon_0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_neon_0"/>
+    <ImageView android:id="@+id/tt_fx_neon_1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_neon_1"/>
+    <ImageView android:id="@+id/tt_fx_neon_2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_neon_2"/>
+    <ImageView android:id="@+id/tt_fx_neon_3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_neon_3"/>
+    <ImageView android:id="@+id/tt_fx_neon_4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_neon_4"/>
+    <ImageView android:id="@+id/tt_fx_neon_5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tt_fx_neon_5"/>
+  </ViewFlipper>
+</FrameLayout>

@@ -64,7 +64,6 @@ export default function Learning({ st, update }) {
               <View style={{ flex: 1 }}>
                 <TextInput value={st.learnerName ?? fallback} onChangeText={(v) => update({ learnerName: v })} placeholder="Your name" placeholderTextColor="#999" maxLength={40}
                   style={{ fontSize: 20, fontWeight: '800', color: '#1C2421', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#E8ECEA' }} />
-                <Text style={{ fontSize: 12, color: '#7A8580', marginTop: 6 }}>Your name for learning. It stays on this phone.</Text>
               </View>
             </View>
           </View>

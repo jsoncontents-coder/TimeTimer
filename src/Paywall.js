@@ -21,6 +21,8 @@ export const PLUS_FEATURES = [
   ['color-palette-outline', 'Widget colors', 'Blue, purple, red and dark widgets.'],
   ['stats-chart-outline', '30 days of results', 'See your marks and average for a month.'],
   ['headset-outline', 'Priority support', 'Your messages are answered first.'],
+  ['color-fill-outline', 'App colors (Yearly plan)', 'Change the whole app to blue, purple, red or dark.'],
+  ['sparkles-outline', 'Animated widget frames (Yearly plan)', 'Eclipse, orbit and neon pulse glow around your widget.'],
 ];
 
 const money = (value, currency) => {

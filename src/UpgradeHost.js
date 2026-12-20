@@ -11,10 +11,12 @@ export default function UpgradeHost({ st }) {
   useEffect(() => { setUpgradeHandler(setNote); return () => setUpgradeHandler(null); }, []);
 
   const limit = note && note.kind === 'limit';
-  const title = limit ? 'Free limit reached' : 'Plus feature';
+  const yearly = note && note.kind === 'yearly';
+  const title = limit ? 'Free limit reached' : yearly ? 'Yearly plan feature' : 'Plus feature';
   const text = note
     ? (note.prefix ? note.prefix + ' ' : '') + (limit
       ? 'You have reached the free limit of ' + FREE_LIMIT + ' ' + note.what + '. Upgrade to TimerScheduler Plus for unlimited activities and tasks.'
+      : yearly ? note.what + ' is part of the Yearly plan. Choose the Yearly plan to unlock it.'
       : note.what + ' is a Plus feature. Upgrade to TimerScheduler Plus to unlock it.')
     : '';
   const upgrade = () => { setNote(null); setTimeout(() => setPlus(true), 250); };
@@ -30,7 +32,7 @@ export default function UpgradeHost({ st }) {
             </View>
             <Text style={{ fontSize: 15, lineHeight: 22, color: '#4A5550', marginTop: 12 }}>{text}</Text>
             <Pressable onPress={upgrade} style={{ marginTop: 20, padding: 14, borderRadius: 14, backgroundColor: G, alignItems: 'center' }}>
-              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Upgrade to Plus</Text>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{yearly ? 'See the Yearly plan' : 'Upgrade to Plus'}</Text>
             </Pressable>
             <Pressable onPress={() => setNote(null)} style={{ padding: 14, alignItems: 'center' }}>
               <Text style={{ color: '#7A8580', fontWeight: '700', fontSize: 15 }}>Not now</Text>

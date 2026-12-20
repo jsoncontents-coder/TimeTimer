@@ -5,7 +5,7 @@ import { auth, db } from './firebase';
 export const GROUPS = [
   { id: 'classes', label: 'Activities (timetable)', keys: ['classes', 'title', 'hideStrip'] },
   { id: 'tasks', label: 'Tasks', keys: ['tasks'] },
-  { id: 'settings', label: 'Reminder, display and widget settings', keys: ['lead', 'remind', 'snooze', 'alarmMode', 'timeMode', 'notifyEnd', 'showNextTask', 'classStyle', 'taskStyle', 'widgetTheme', 'widgetContent'] },
+  { id: 'settings', label: 'Reminder, display and widget settings', keys: ['lead', 'remind', 'snooze', 'alarmMode', 'timeMode', 'notifyEnd', 'showNextTask', 'classStyle', 'taskStyle', 'widgetTheme', 'widgetContent', 'widgetFx', 'appTheme'] },
   { id: 'learning', label: 'Learning mode data', keys: ['learnMode', 'plan', 'lessons', 'learnIntro', 'cheer', 'doneAct', 'ticks', 'learnerName'] },
   { id: 'templates', label: 'Learned and received items', keys: ['habits', 'received'] },
 ];
