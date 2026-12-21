@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { authApi, useAuth } from './auth';
 import { T } from './theme';
+import KeyboardScroll from './KeyboardScroll';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -101,14 +102,14 @@ export function AuthGate({ st, update, ready }) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: '#fff' }}>
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <KeyboardScroll active={visible}>
           <AuthPanel
             title="Welcome to TimerScheduler"
             sub="Create a free account to share timetables and keep your purchases safe. Or continue without one and use everything else."
             onDone={close}
             onSkip={close}
           />
-        </ScrollView>
+        </KeyboardScroll>
       </View>
     </Modal>
   );

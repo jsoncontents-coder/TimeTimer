@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { classesFor, weekOf, addDays, parse, ymd, stepsDone, toggleStep, toggleItemDone } from '../data';
+import { tickBlock } from '../learnRule';
+import { toast } from '../Toast';
 import { fmt12 } from '../timefmt';
 import ActionSheet from '../ActionSheet';
 import { CalendarModal } from '../CalendarPicker';
@@ -99,7 +101,7 @@ export default function Timetable({ st, update, date, setDate, onAdd, onEdit }) 
               const done = !!(((st.doneAct || {})[date] || {})[c.id]);
               const over = !done && (date < today || (date === today && mins(c.noEnd ? c.start : c.end) <= nm));
               return (
-                <Pressable hitSlop={8} onPress={() => update(toggleItemDone(st, { kind: 'c', id: c.id }, date))} style={{ alignItems: 'center', justifyContent: 'center', paddingLeft: 8 }}>
+                <Pressable hitSlop={8} onPress={() => { const b = tickBlock(st, c.start, date, done); if (b) return toast(b); update(toggleItemDone(st, { kind: 'c', id: c.id }, date)); }} style={{ alignItems: 'center', justifyContent: 'center', paddingLeft: 8 }}>
                   <Ionicons name={done ? 'checkbox' : 'square-outline'} size={28} color={done ? T.g : over ? '#F0A030' : '#B5BDB9'} />
                   {over && <Text style={{ fontSize: 10, fontWeight: '700', color: '#F0A030' }}>Confirm</Text>}
                 </Pressable>

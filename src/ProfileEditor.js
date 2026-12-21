@@ -10,14 +10,14 @@ import { T } from './theme';
 const field = { borderWidth: 1, borderColor: '#DDD', borderRadius: 10, padding: 10, fontSize: 16, color: '#222', backgroundColor: '#fff', marginBottom: 8 };
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
-const Card = ({ title, current, open, onToggle, children }) => (
+const Card = ({ title, current, open, onToggle, actionLabel = 'Edit', children }) => (
   <View style={{ backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 12 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', letterSpacing: 1, color: '#7A8580' }}>{title}</Text>
       {!!onToggle && (
         <Pressable onPress={onToggle} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name={open ? 'close' : 'create-outline'} size={16} color={T.g} />
-          <Text style={{ color: T.g, fontWeight: '700' }}>{open ? 'Cancel' : 'Edit'}</Text>
+          <Text style={{ color: T.g, fontWeight: '700' }}>{open ? 'Cancel' : actionLabel}</Text>
         </Pressable>
       )}
     </View>
@@ -124,7 +124,7 @@ export default function ProfileEditor({ visible, onClose, st, update }) {
       </Card>
       {open !== 'name' && <Note m={m.name} />}
 
-      <Card title="ABOUT ME (OPTIONAL)" current={curAbout} open={open === 'about'} onToggle={toggle('about')}>
+      <Card title="ABOUT ME (OPTIONAL)" current={curAbout} open={open === 'about'} onToggle={toggle('about')} actionLabel="Change">
         {!!curAbout && <In value={f.oldAbout || ''} onChangeText={set('oldAbout')} placeholder="Type your current note" />}
         <In value={f.about ?? ''} onChangeText={set('about')} placeholder="School, work or a short note" maxLength={120} multiline />
         {aboutDirty && <Btn label="Save" onPress={saveAbout} />}
@@ -132,7 +132,7 @@ export default function ProfileEditor({ visible, onClose, st, update }) {
       </Card>
       {open !== 'about' && <Note m={m.about} />}
 
-      <Card title="EMAIL" current={user.email} open={open === 'email'} onToggle={pass ? toggle('email') : null}>
+      <Card title="EMAIL" current={user.email} open={open === 'email'} onToggle={pass ? toggle('email') : null} actionLabel="Change">
         <In value={f.oldEmail || ''} onChangeText={set('oldEmail')} placeholder="Type your current email" keyboardType="email-address" />
         <In value={f.email || ''} onChangeText={set('email')} placeholder="New email" keyboardType="email-address" />
         <In value={f.cur || ''} onChangeText={set('cur')} placeholder="Current password" secureTextEntry />
@@ -141,7 +141,7 @@ export default function ProfileEditor({ visible, onClose, st, update }) {
       </Card>
       {!pass && <Text style={{ fontSize: 12, color: '#7A8580', marginTop: -6, marginBottom: 12 }}>This email comes from your Google account.</Text>}
 
-      <Card title={pass ? 'PASSWORD' : 'SET A PASSWORD'} current={pass ? 'Password set' : 'No password yet'} open={open === 'pw'} onToggle={toggle('pw')}>
+      <Card title={pass ? 'PASSWORD' : 'SET A PASSWORD'} current={pass ? 'Password set' : 'No password yet'} open={open === 'pw'} onToggle={toggle('pw')} actionLabel="Change">
         {pass
           ? <In value={f.cur || ''} onChangeText={set('cur')} placeholder="Current password" secureTextEntry />
           : <In value={f.oldEmail || ''} onChangeText={set('oldEmail')} placeholder="Type your account email to confirm" keyboardType="email-address" />}

@@ -1,4 +1,4 @@
-import { Alert, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { G } from '../ui';
 import { dayProgress, streakOf, ymd } from '../data';
@@ -25,7 +25,7 @@ export default function Learning({ st, update }) {
   const p = dayProgress(st, today);
   const lessons = Object.values(st.lessons || {}).filter(Boolean).length;
   const daysDone = Object.values(st.plan || {}).filter((v) => v === 'done').length;
-  const fallback = user ? (user.displayName || (user.email || '').split('@')[0]) : '';
+  const registeredName = user ? (user.displayName || (user.email || '').split('@')[0]) : 'Your name';
 
   const toggle = (v) => {
     if (!st.plus) return askUpgrade('feature', 'Learning mode');
@@ -63,8 +63,7 @@ export default function Learning({ st, update }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Avatar size={64} />
               <View style={{ flex: 1 }}>
-                <TextInput value={st.learnerName ?? fallback} onChangeText={(v) => update({ learnerName: v })} placeholder="Your name" placeholderTextColor="#999" maxLength={40}
-                  style={{ fontSize: 20, fontWeight: '800', color: '#1C2421', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#E8ECEA' }} />
+                <Text style={{ fontSize: 20, fontWeight: '800', color: '#1C2421', paddingVertical: 4 }}>{registeredName}</Text>
               </View>
             </View>
           </View>

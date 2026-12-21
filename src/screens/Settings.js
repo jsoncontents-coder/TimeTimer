@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, G } from '../ui';
 import { testReminder } from '../alarms';
@@ -9,6 +10,7 @@ import { applySound, clearAlarmSound, pickSoundFile, previewSound, stopPreview }
 import Page from './Page';
 import Appearance from '../Appearance';
 import { T } from '../theme';
+import AppName from '../AppName';
 
 const INK = '#1C2421';
 const MUTED = '#7A8580';
@@ -80,6 +82,7 @@ const OptRow = ({ label, sub, selected, onPress }) => (
 );
 
 export default function Settings({ st, update }) {
+  const ins = useSafeAreaInsets();
   const [sheet, setSheet] = useState(null);
   const [rem, setRem] = useState(false);
   const [permPage, setPermPage] = useState(false);
@@ -135,7 +138,7 @@ export default function Settings({ st, update }) {
           {pick('wshows', 'apps-outline', '#9C6ADE')}
         </Card>
 
-        <Text style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }}>TimerScheduler by Hyspa</Text>
+        <AppName style={{ textAlign: 'center', color: '#A3ACA8', fontSize: 12, marginTop: 18 }} suffix=" by Hyspa" />
       </ScrollView>
 
       <Page visible={rem} title="Reminders" onClose={() => setRem(false)}>
@@ -198,7 +201,7 @@ export default function Settings({ st, update }) {
 
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={() => setSheet(null)}>
-          <Pressable onPress={() => {}} style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 24 }}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 24 + ins.bottom }}>
             <View style={{ alignItems: 'center', paddingTop: 10 }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DDD' }} /></View>
             <Text style={{ fontSize: 18, fontWeight: '700', color: INK, padding: 20, paddingBottom: 8 }}>{sheet === 'wcolor' ? 'Widget color' : P ? P.title : ''}</Text>
             <ScrollView style={{ maxHeight: 420 }}>

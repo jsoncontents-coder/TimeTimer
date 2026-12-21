@@ -4,8 +4,9 @@ import { fmt12 } from '../timefmt';
 import TimeInput, { validTime } from '../TimeInput';
 import StepsEditor from '../StepsEditor';
 import { findClash, clashText, ymd, addDays, parse } from '../data';
-import { Modal, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from 'react-native';
+import { Modal, View, Text, TextInput, Pressable, StyleSheet, Alert } from 'react-native';
 import { T } from '../theme';
+import KeyboardScroll from '../KeyboardScroll';
 
 const COLORS = ['#9C6ADE', '#E5617A', '#3BA6C9', '#F0A030', '#00C16E', '#5B7CFA'];
 const STYLE_OPTS = [['default', 'Use setting'], ['alarm', 'Full-screen'], ['notification', 'Notification']];
@@ -63,7 +64,7 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
   );
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <ScrollView style={s.root} contentContainerStyle={{ padding: 20, paddingTop: 50 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll active={visible} style={s.root} contentContainerStyle={{ padding: 20, paddingTop: 50 }}>
         <Text style={s.h}>{edit ? 'Edit activity' : 'Add activity'}</Text>
         {input('subject', 'Title', 'Morning run')}
         {input('type', 'Type', 'Work, Meal, Exercise')}
@@ -107,7 +108,7 @@ export default function AddClass({ st, visible, date, edit, onClose, onSave }) {
           <Pressable style={[s.btn, { backgroundColor: '#E5E5E5' }]} onPress={onClose}><Text>Cancel</Text></Pressable>
           <Pressable style={[s.btn, { backgroundColor: T.g }]} onPress={save}><Text style={{ color: '#fff', fontWeight: '600' }}>{edit ? 'Save changes' : 'Save'}</Text></Pressable>
         </View>
-      </ScrollView>
+      </KeyboardScroll>
     </Modal>
   );
 }

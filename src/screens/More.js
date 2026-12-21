@@ -16,6 +16,7 @@ import { useAuth } from '../auth';
 import { askUpgrade, Crown } from '../plus';
 import BackupPicker from '../BackupPicker';
 import { T } from '../theme';
+import AppName from '../AppName';
 
 const Label = ({ t }) => <Text style={{ fontSize: 13, color: '#777', marginTop: 10, marginBottom: 8 }}>{t}</Text>;
 const Row = ({ icon, iconNode, title, sub, onPress, crown }) => (
@@ -67,7 +68,7 @@ export default function More({ st, update, goTime }) {
         <Row icon="bulb-outline" title="Learn time management" sub="Short lessons to plan better" onPress={() => setPage('learn')} />
         <Label t="HELP" />
         <Row icon="help-circle-outline" title="Help" sub="How to use TimerScheduler, support and privacy" onPress={() => setPage('help')} />
-        <Text style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 16 }}>TimerScheduler</Text>
+        <AppName style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 16 }} />
       </ScrollView>
 
       <Templates visible={page === 'templates'} onClose={close} st={st} update={update} goTime={goTime} />

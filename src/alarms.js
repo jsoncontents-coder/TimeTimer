@@ -54,7 +54,7 @@ function updateWidget(st) {
   tasks.sort((x, y) => x.at - y.at);
   acts.sort((x, y) => x.at - y.at);
   const items = [...tasks.slice(0, 20), ...acts.slice(0, 20)].sort((x, y) => x.at - y.at);
-  Native.setWidget(JSON.stringify({ enabled: st.showNextTask !== false, h24: use24(), theme: st.widgetTheme || 'green', content: st.widgetContent || 'task', fx: st.yearly ? (st.widgetFx || 'none') : 'none', items }));
+  Native.setWidget(JSON.stringify({ enabled: st.showNextTask !== false, h24: use24(), theme: st.widgetTheme || 'green', content: st.widgetContent || 'task', fx: st.yearly && ['orbit', 'waves'].includes(st.widgetFx) ? st.widgetFx : 'none', items }));
 }
 
 const steps5 = (list) => (list || []).slice(0, 5).map((s, i) => (i + 1) + '. ' + s.text);

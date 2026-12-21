@@ -27,7 +27,7 @@ export default function StepsEditor({ steps = [], onChange }) {
         </View>
       ))}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextInput value={text} onChangeText={setText} onSubmitEditing={add} onBlur={add} placeholder="e.g. Warm up for 5 minutes" placeholderTextColor="#999"
+        <TextInput value={text} onChangeText={setText} onSubmitEditing={add} onBlur={add} placeholder="Warm up for 5 minutes" placeholderTextColor="#999"
           style={{ flex: 1, borderWidth: 1, borderColor: '#DDD', borderRadius: 10, padding: 10, fontSize: 15, color: '#222', backgroundColor: '#fff' }} />
         <Pressable onPress={add} style={{ width: 46, borderRadius: 10, backgroundColor: T.g, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="add" size={26} color="#fff" />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from './auth';
 import { AuthPanel } from './AuthScreen';
@@ -7,6 +7,8 @@ import { billingReady, buy, loadPackages, restore } from './billing';
 import PolarSection from './PolarSection';
 import { polarReady } from './polar';
 import { T } from './theme';
+import KeyboardScroll from './KeyboardScroll';
+import AppName from './AppName';
 
 const G = '#00C16E';
 const INK = '#1C2421';
@@ -23,7 +25,7 @@ export const PLUS_FEATURES = [
   ['stats-chart-outline', '30 days of results', 'See your marks and average for a month.'],
   ['headset-outline', 'Priority support', 'Your messages are answered first.'],
   ['color-fill-outline', 'App colors (Yearly plan)', 'Change the whole app to blue, purple, red or dark.'],
-  ['sparkles-outline', 'Animated widget frames (Yearly plan)', 'Eclipse, orbit and neon pulse glow around your widget.'],
+  ['sparkles-outline', 'Animated widget frame (Yearly plan)', 'Orbit and Glow waves around your widget.'],
 ];
 
 const money = (value, currency) => {
@@ -139,11 +141,6 @@ export function PlusModal({ visible, onClose, st }) {
         <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: T.light, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark-circle" size={52} color={T.g} /></View>
         <Text style={{ fontSize: 22, fontWeight: '800', color: INK, marginTop: 14 }}>You have TimerScheduler Plus</Text>
         <Text style={{ fontSize: 15, color: MUTED, textAlign: 'center', marginTop: 6 }}>Thank you for supporting the app.</Text>
-        {!st.plusPolar && hasPlay && (
-          <Pressable onPress={() => Linking.openURL('https://play.google.com/store/account/subscriptions')} style={{ marginTop: 18, padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: T.g, paddingHorizontal: 28 }}>
-            <Text style={{ color: T.g, fontWeight: '700', fontSize: 16 }}>Manage or cancel subscription</Text>
-          </Pressable>
-        )}
         <PolarSection st={st} plan={plan} solo={!hasPlay} />
       </View>
     );
@@ -172,9 +169,9 @@ export function PlusModal({ visible, onClose, st }) {
       <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
         <View style={{ backgroundColor: T.g, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="close" size={26} color="#fff" /></Pressable>
-          <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>TimerScheduler Plus</Text>
+          <AppName style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }} suffix=" Plus" />
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        <KeyboardScroll active={visible} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Image source={require('../assets/app-logo.png')} style={{ width: 64, height: 64, borderRadius: 18 }} />
             <View style={{ flex: 1 }}>
@@ -185,7 +182,7 @@ export function PlusModal({ visible, onClose, st }) {
           {features}
           {pay}
           {!!msg && <Text style={{ textAlign: 'center', color: msg.startsWith('Welcome') || msg.startsWith('Plus restored') || msg.startsWith('Purchase finished') ? T.dark : '#D33', marginTop: 12 }}>{msg}</Text>}
-        </ScrollView>
+        </KeyboardScroll>
       </View>
     </Modal>
   );

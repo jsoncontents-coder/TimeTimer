@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { AppState, View, Text, Pressable } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Today from './src/screens/Today';
 import Timetable from './src/screens/Timetable';
@@ -23,10 +24,12 @@ import UpgradeHost from './src/UpgradeHost';
 import { atLimit, askUpgrade } from './src/plus';
 import { applyTheme } from './src/theme';
 import { T } from './src/theme';
+import ToastHost from './src/Toast';
 
 const TABS = [['today', 'Today', 'today-outline'], ['time', 'Timetable', 'calendar-outline'], ['tasks', 'Tasks', 'checkbox-outline'], ['settings', 'Settings', 'settings-outline'], ['more', 'More', 'ellipsis-horizontal']];
 
 function Main() {
+  const insets = useSafeAreaInsets();
   const [st0, setSt] = useState(initial);
   // Learning mode is a Plus feature: without Plus it is switched off everywhere.
   const st = useMemo(() => ({ ...st0, learnMode: st0.plus ? st0.learnMode : false, yearly: !!(st0.plus && (st0.plusYearly || st0.plusPolarYearly)) }), [st0]);
@@ -77,7 +80,7 @@ function Main() {
         {tab === 'settings' && <Settings st={st} update={update} />}
         {tab === 'more' && <More st={st} update={update} goTime={() => setTab('time')} />}
       </View>
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderColor: '#E5E5E5', paddingBottom: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderColor: '#E5E5E5', paddingBottom: Math.max(10, insets.bottom) }}>
         {TABS.map(([k, t, i]) => (
           <Pressable key={k} style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }} onPress={() => setTab(k)}>
             <Ionicons name={i} size={24} color={tab === k ? T.g : '#888'} />
@@ -85,6 +88,7 @@ function Main() {
           </Pressable>
         ))}
       </View>
+      <ToastHost bottom={Math.max(10, insets.bottom) + 70} />
       <AddClass st={st} visible={adding} date={date} edit={editing} onClose={() => { setAdding(false); setEditing(null); }}
         onSave={(c) => {
           update({ classes: editing ? st.classes.map((x) => (x.id === c.id ? c : x)) : [...st.classes, c], ...(editing ? {} : { habits: bumpHabit(st, 'c', c) }) });
@@ -97,8 +101,10 @@ function Main() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Main />
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <Main />
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

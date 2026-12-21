@@ -7,7 +7,7 @@ Existing Google Play billing code is untouched.
 ## IMPORTANT: Google Play rules
 Google Play requires Google Play Billing for digital subscriptions sold inside apps on Play. External payment links are only
 allowed in certain markets and programs (US, UK, EEA at the time of writing), with enrollment in Play Console and a fee.
-So this feature is OFF in the Play build. It only turns on in the `direct` build (an APK you share yourself, e.g. from your website).
+So this feature is OFF in the Play build. It only turns on in the `direct` build (an APK you share yourself, such as from your website).
 Do NOT set EXPO_PUBLIC_POLAR_BACKEND_URL for the `production` profile unless you have enrolled in the right Play program.
 
 ## 1. Polar (sandbox first)

@@ -81,9 +81,8 @@ class TaskWidget : AppWidgetProvider() {
     }
 
     private val FX = mapOf(
-      "eclipse" to Pair(R.id.tt_fx_eclipse, 8),
       "orbit" to Pair(R.id.tt_fx_orbit, 8),
-      "neon" to Pair(R.id.tt_fx_neon, 6)
+      "waves" to Pair(R.id.tt_fx_waves, 8)
     )
 
     private fun applyFx(c: Context, rv: RemoteViews, fx: String, theme: String) {

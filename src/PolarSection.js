@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useAuth } from './auth';
-import { polarReady, polarCheckout, polarPortal } from './polar';
+import { polarReady, polarCheckout } from './polar';
 import { T } from './theme';
 
 const G = '#00C16E';
@@ -35,16 +35,6 @@ export default function PolarSection({ st, plan, solo }) {
     </>
   );
 
-  if (st.plusPolar) {
-    return (
-      <View style={{ marginTop: 14, alignItems: 'center' }}>
-        <Pressable disabled={!!busy} onPress={() => run('portal', polarPortal)} style={{ padding: 15, borderRadius: 14, borderWidth: 1.5, borderColor: T.g, paddingHorizontal: 28 }}>
-          {busy === 'portal' ? <ActivityIndicator color={T.g} /> : <Text style={{ color: T.g, fontWeight: '700', fontSize: 16 }}>Manage subscription</Text>}
-        </Pressable>
-        <Notes />
-      </View>
-    );
-  }
   if (st.plus) return null;
 
   return (
@@ -55,7 +45,7 @@ export default function PolarSection({ st, plan, solo }) {
       </Pressable>
       <Notes />
       <Text style={{ fontSize: 12, color: MUTED, lineHeight: 18, textAlign: 'center', marginTop: 10 }}>
-        Secure card checkout opens in your browser. The subscription renews automatically until you cancel it. You can cancel any time from this screen.
+        Secure card checkout opens in your browser. The subscription renews automatically.
       </Text>
     </View>
   );

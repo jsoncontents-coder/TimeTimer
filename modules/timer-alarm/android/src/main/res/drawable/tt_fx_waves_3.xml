@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:left="16.5dp" android:top="16.5dp" android:right="16.5dp" android:bottom="16.5dp">
+    <shape android:shape="rectangle"><stroke android:width="5dp" android:color="#0EFFFFFF"/><corners android:radius="8dp"/></shape>
+  </item>
+  <item android:left="7dp" android:top="7dp" android:right="7dp" android:bottom="7dp">
+    <shape android:shape="rectangle"><stroke android:width="2dp" android:color="#8AFFFFFF"/><corners android:radius="16dp"/></shape>
+  </item>
+</layer-list>

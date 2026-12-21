@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { G } from '../ui';
 import { buildModel, COLORS, DEFAULT_STYLE, FORMATS, saveAs } from '../exportDoc';
 import { T } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import KeyboardScroll, { useKeyboardHeight } from '../KeyboardScroll';
 
 const WIDTHS = [118, 74, 74, 150, 150, 200];
 const w = (i) => WIDTHS[i] || 130;
@@ -17,7 +19,7 @@ const Swatches = ({ label, value, onPick }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
           <Text style={{ fontSize: 14, fontWeight: '600', color: '#222' }}>{label}</Text>
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: value, borderWidth: 1, borderColor: '#C9D0CC' }} />
-          <Text style={{ marginLeft: 'auto', color: T.g, fontWeight: '600' }}>{open ? 'Hide colors' : 'Change color'}</Text>
+          <Text style={{ marginLeft: 'auto', color: T.g, fontWeight: '600' }}>{open ? 'Hide ' + label.toLowerCase() : 'Change ' + label.toLowerCase()}</Text>
         </View>
       </Pressable>
       {open && (
@@ -45,30 +47,76 @@ const Segment = ({ label, value, onPick }) => (
 );
 const field = { borderWidth: 1, borderColor: '#DDD', borderRadius: 10, padding: 10, fontSize: 16, color: '#222', backgroundColor: '#fff' };
 
+const Fab = ({ icon, side, bottom, on, onPress }) => (
+  <Pressable disabled={!on} onPress={onPress} accessibilityLabel={side === 'left' ? 'Undo' : 'Redo'}
+    style={{ position: 'absolute', [side]: 16, bottom, width: 50, height: 50, borderRadius: 25, backgroundColor: on ? T.g : '#C9D0CC', alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } }}>
+    <Ionicons name={icon} size={26} color="#fff" />
+  </Pressable>
+);
+
 export default function ExportEditor({ visible, onClose, st }) {
-  const [model, setModel] = useState(null);
-  const [style, setStyle] = useState(DEFAULT_STYLE);
+  const [doc, setDoc] = useState(null);
+  const docRef = useRef(null);
+  const hist = useRef({ past: [], future: [], at: 0 });
+  const kb = useKeyboardHeight();
+  const ins = useSafeAreaInsets();
   const [kind, setKind] = useState('pdf');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (visible) { setModel(buildModel(st)); setStyle(DEFAULT_STYLE); setKind('pdf'); } }, [visible, st]);
-  if (!model) return null;
+  const put = (d) => { docRef.current = d; setDoc(d); };
+  useEffect(() => {
+    if (visible) {
+      hist.current = { past: [], future: [], at: 0 };
+      put({ model: buildModel(st), style: DEFAULT_STYLE });
+      setKind('pdf');
+    }
+  }, [visible]);
+  if (!doc) return null;
+  const { model, style } = doc;
 
-  const setS = (k) => (v) => setStyle((s) => ({ ...s, [k]: v }));
-  const setT = (ti, fn) => setModel((m) => ({ ...m, tables: m.tables.map((t, i) => (i === ti ? fn(t) : t)) }));
+  const commit = (fn) => {
+    const d = docRef.current;
+    const next = fn(d);
+    const now = Date.now();
+    if (now - hist.current.at > 700) {
+      hist.current.past.push(d);
+      if (hist.current.past.length > 60) hist.current.past.shift();
+    }
+    hist.current.at = now;
+    hist.current.future = [];
+    put(next);
+  };
+  const undo = () => {
+    const p = hist.current.past.pop();
+    if (!p) return;
+    hist.current.future.push(docRef.current);
+    hist.current.at = 0;
+    put(p);
+  };
+  const redo = () => {
+    const n = hist.current.future.pop();
+    if (!n) return;
+    hist.current.past.push(docRef.current);
+    hist.current.at = 0;
+    put(n);
+  };
+  const setM = (fn) => commit((d) => ({ ...d, model: fn(d.model) }));
+  const setS = (k) => (v) => commit((d) => ({ ...d, style: { ...d.style, [k]: v } }));
+  const setT = (ti, fn) => setM((m) => ({ ...m, tables: m.tables.map((t, i) => (i === ti ? fn(t) : t)) }));
   const cell = (ti, ri, ci, v) => setT(ti, (t) => ({ ...t, rows: t.rows.map((r, i) => (i === ri ? r.map((x, j) => (j === ci ? v : x)) : r)) }));
   const head = (ti, ci, v) => setT(ti, (t) => ({ ...t, head: t.head.map((x, j) => (j === ci ? v : x)) }));
   const addRow = (ti) => setT(ti, (t) => ({ ...t, rows: [...t.rows, t.head.map(() => '')] }));
   const delRow = (ti, ri) => setT(ti, (t) => ({ ...t, rows: t.rows.filter((_, i) => i !== ri) }));
   const addCol = (ti) => setT(ti, (t) => ({ ...t, head: [...t.head, 'New column'], rows: t.rows.map((r) => [...r, '']) }));
   const delCol = (ti) => setT(ti, (t) => (t.head.length <= 1 ? t : { ...t, head: t.head.slice(0, -1), rows: t.rows.map((r) => r.slice(0, -1)) }));
-  const addTable = () => setModel((m) => ({ ...m, tables: [...m.tables, { name: 'New table', head: ['Column 1', 'Column 2'], rows: [['', '']] }] }));
-  const delTable = (ti) => setModel((m) => ({ ...m, tables: m.tables.filter((_, i) => i !== ti) }));
+  const addTable = () => setM((m) => ({ ...m, tables: [...m.tables, { name: 'New table', head: ['Column 1', 'Column 2'], rows: [['', '']] }] }));
+  const delTable = (ti) => setM((m) => ({ ...m, tables: m.tables.filter((_, i) => i !== ti) }));
 
   const save = async () => {
     setBusy(true);
     try { await saveAs(kind, model, style); } catch (e) { Alert.alert('Could not save', 'Try again in a moment.'); }
     finally { setBusy(false); }
   };
+  const fabBottom = (kb > 0 ? kb : ins.bottom) + 16;
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -77,12 +125,12 @@ export default function ExportEditor({ visible, onClose, st }) {
           <Pressable hitSlop={10} onPress={onClose}><Ionicons name="arrow-back" size={26} color="#fff" /></Pressable>
           <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 22, fontWeight: '600', marginRight: 26 }}>Export</Text>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, paddingBottom: 40 }}>
-          <Text style={{ fontSize: 13, color: '#777' }}>Edit anything below. Your timetable in the app is not changed.</Text>
+        <KeyboardScroll active={visible} contentContainerStyle={{ padding: 12, paddingBottom: 90 }}>
+          <Text style={{ fontSize: 13, color: '#777' }}>Edit anything below. Your timetable in the app is not changed. Use the round arrows to undo or redo.</Text>
 
           <Label t="TITLE" />
-          <TextInput value={model.title} onChangeText={(v) => setModel((m) => ({ ...m, title: v }))} style={field} />
-          <TextInput value={model.subtitle} onChangeText={(v) => setModel((m) => ({ ...m, subtitle: v }))} style={[field, { marginTop: 8 }]} />
+          <TextInput value={model.title} onChangeText={(v) => setM((m) => ({ ...m, title: v }))} style={field} />
+          <TextInput value={model.subtitle} onChangeText={(v) => setM((m) => ({ ...m, subtitle: v }))} style={[field, { marginTop: 8 }]} />
 
           <Label t="COLORS AND LAYOUT" />
           <View style={{ backgroundColor: '#fff', borderRadius: 14, padding: 14 }}>
@@ -142,7 +190,9 @@ export default function ExportEditor({ visible, onClose, st }) {
             {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>Save or share</Text>}
           </Pressable>
           <Text style={{ fontSize: 12, color: '#777', marginTop: 8, textAlign: 'center' }}>The share sheet lets you save to Files or Drive, or send by WhatsApp or email. The Word file opens in Word and Google Docs.</Text>
-        </ScrollView>
+        </KeyboardScroll>
+        <Fab icon="arrow-undo" side="left" bottom={fabBottom} on={hist.current.past.length > 0} onPress={undo} />
+        <Fab icon="arrow-redo" side="right" bottom={fabBottom} on={hist.current.future.length > 0} onPress={redo} />
       </View>
     </Modal>
   );

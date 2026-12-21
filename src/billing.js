@@ -26,7 +26,7 @@ export const isYearly = (info) => {
 
 export function watchPlus(cb) {
   if (!billingReady()) return () => {};
-  const fn = (info) => cb(hasPlus(info), isYearly(info));
+  const fn = (info) => { if (!info) return; cb(hasPlus(info), isYearly(info)); };
   Purchases.addCustomerInfoUpdateListener(fn);
   Purchases.getCustomerInfo().then(fn).catch(() => {});
   return () => { try { Purchases.removeCustomerInfoUpdateListener(fn); } catch (e) {} };

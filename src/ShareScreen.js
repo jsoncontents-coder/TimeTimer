@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, Share, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from './auth';
 import { AuthPanel } from './AuthScreen';
@@ -8,18 +8,19 @@ import { askUpgrade } from './plus';
 import { fmt12 } from './timefmt';
 import { APP_LINK } from './config';
 import { T } from './theme';
+import KeyboardScroll from './KeyboardScroll';
 
 const G = '#00C16E';
 const INK = '#1C2421';
 const MUTED = '#7A8580';
 
-const Shell = ({ title, onClose, children }) => (
+const Shell = ({ title, onClose, active, children }) => (
   <View style={{ flex: 1, backgroundColor: '#F2F4F3' }}>
     <View style={{ backgroundColor: T.g, paddingTop: 48, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
       <Pressable hitSlop={10} onPress={onClose}><Ionicons name="close" size={26} color="#fff" /></Pressable>
       <Text style={{ flex: 1, textAlign: 'center', color: '#fff', fontSize: 20, fontWeight: '700', marginRight: 26 }}>{title}</Text>
     </View>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>{children}</ScrollView>
+    <KeyboardScroll active={active} contentContainerStyle={{ paddingBottom: 40 }}>{children}</KeyboardScroll>
   </View>
 );
 const Notice = ({ text }) => (
@@ -90,7 +91,7 @@ export function ShareModal({ visible, onClose, st, update }) {
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <Shell title="Share my timetable" onClose={onClose}>
+      <Shell title="Share my timetable" onClose={onClose} active={visible}>
         {!configured ? (
           <Notice text="Sharing is not set up in this build yet." />
         ) : !user ? (
@@ -167,7 +168,7 @@ export function JoinModal({ visible, onClose, st, update }) {
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close}>
-      <Shell title="Join a timetable" onClose={close}>
+      <Shell title="Join a timetable" onClose={close} active={visible}>
         {!configured ? (
           <Notice text="Joining is not set up in this build yet." />
         ) : (

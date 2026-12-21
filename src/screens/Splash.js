@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { View, Image, Animated, Text, StyleSheet } from 'react-native';
+import AppName from '../AppName';
 
 const W = 56, H = 56, BAND = 14;
 const logo = require('../../assets/company-logo-green.png');
@@ -14,7 +15,7 @@ export default function Splash({ onDone }) {
   return (
     <View style={s.root}>
       <Image source={require('../../assets/app-logo.png')} style={s.icon} />
-      <Text style={s.app}>TimerScheduler</Text>
+      <AppName style={s.app} />
       <Text style={s.brand}>Hyspa</Text>
       <View style={s.logo}>
         <Image source={logo} style={[s.img, { opacity: 0.35 }]} resizeMode="contain" />

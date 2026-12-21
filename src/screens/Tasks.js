@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, Alert } from 'react-native';
+import { View, Text, TextInput, Pressable, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, G } from '../ui';
 import { DateField } from '../CalendarPicker';
@@ -10,6 +10,9 @@ import StepsEditor, { StepList } from '../StepsEditor';
 import { ymd, parse, addDays, findClash, clashText, bumpHabit, stepsDone, toggleStep } from '../data';
 import { atLimit, askUpgrade } from '../plus';
 import { T } from '../theme';
+import KeyboardScroll from '../KeyboardScroll';
+import { tickBlock } from '../learnRule';
+import { toast } from '../Toast';
 
 const REPEATS = [['once', 'Once'], ['daily', 'Daily'], ['weekdays', 'Mon-Fri'], ['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks']];
 const STYLE_OPTS = [['default', 'Use setting'], ['alarm', 'Full-screen'], ['notification', 'Notification']];
@@ -75,12 +78,18 @@ export default function Tasks({ st, update }) {
     else { setRem(false); setRepeat('once'); setUntil(''); setStyle('default'); }
     sv.current?.scrollTo({ y: 0, animated: true });
   };
-  const toggle = (id) => update({ tasks: st.tasks.map((x) => {
+  const flip = (id) => update({ tasks: st.tasks.map((x) => {
     if (x.id !== id) return x;
     if (!rep(x)) return { ...x, done: !x.done };
     const d = x.doneDays || [];
     return { ...x, doneDays: d.includes(today) ? d.filter((y) => y !== today) : [...d, today] };
   }) });
+  const toggle = (id) => {
+    const t = st.tasks.find((y) => y.id === id);
+    const b = t && t.due && tickBlock(st, t.due.time, rep(t) ? today : t.due.date, isDone(t));
+    if (b) return toast(b);
+    return flip(id);
+  };
   const askDelete = (x) => Alert.alert(x.text, 'Delete this task?', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => { if (editId === x.id) reset(); update({ tasks: st.tasks.filter((y) => y.id !== x.id) }); } },
@@ -97,7 +106,7 @@ export default function Tasks({ st, update }) {
   return (
     <View style={{ flex: 1, backgroundColor: '#EEE' }}>
       <Header title="Tasks" />
-      <ScrollView ref={sv} contentContainerStyle={{ padding: 12 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll ref={sv} contentContainerStyle={{ padding: 12 }}>
         <View style={{ backgroundColor: '#fff', padding: 12, marginBottom: 12 }}>
           {!!editId && <Text style={{ color: T.g, fontWeight: '600', marginBottom: 8 }}>Editing task</Text>}
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -173,7 +182,7 @@ export default function Tasks({ st, update }) {
           </Pressable>
         ))}
         {st.tasks.length > 0 && <Text style={{ textAlign: 'center', color: '#AAA', fontSize: 12, marginTop: 8 }}>Tap to tick off, tap the dots to edit or delete</Text>}
-      </ScrollView>
+      </KeyboardScroll>
       <ActionSheet visible={!!menu} title={menu ? menu.text : ''} actions={actions} onClose={() => setMenu(null)} />
     </View>
   );

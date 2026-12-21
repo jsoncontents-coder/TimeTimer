@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { askUpgrade, Crown } from './plus';
 import { applyTheme, T, THEMES, THEME_NAMES } from './theme';
@@ -7,7 +8,7 @@ import GlowFrame from './GlowFrame';
 
 const INK = '#1C2421';
 const MUTED = '#7A8580';
-const FX = [['none', 'None', 'A plain widget'], ['eclipse', 'Luminous eclipse', 'A glowing corona circles the edge'], ['orbit', 'Orbit', 'A bright light orbits the edge'], ['neon', 'Neon pulse', 'The edge glows and pulses']];
+const FX = [['none', 'None', 'A plain widget'], ['orbit', 'Orbit', 'A bright light orbits the edge'], ['waves', 'Glow waves', 'Two glowing waves ripple in from the edge']];
 const GLOW = { green: '#7DFFC4', blue: '#9CC4FF', purple: '#D3B8FF', red: '#FFA3B6', dark: '#C9DCD3' };
 
 const Head = ({ t }) => <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1, color: MUTED, marginTop: 24, marginBottom: 8, marginLeft: 4 }}>{t}</Text>;
@@ -24,24 +25,27 @@ const Row = ({ icon, color, title, value, crown, onPress }) => (
     <Ionicons name="chevron-forward" size={18} color="#B5BDB9" />
   </Pressable>
 );
-const Sheet = ({ visible, title, onClose, children }) => (
-  <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={onClose}>
-      <Pressable onPress={() => {}} style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 24, maxHeight: '88%' }}>
-        <View style={{ alignItems: 'center', paddingTop: 10 }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DDD' }} /></View>
-        <Text style={{ fontSize: 18, fontWeight: '700', color: INK, padding: 20, paddingBottom: 8 }}>{title}</Text>
-        <ScrollView>{children}</ScrollView>
-        <Pressable onPress={onClose} style={{ margin: 16, marginBottom: 0, padding: 14, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Done</Text></Pressable>
+const Sheet = ({ visible, title, onClose, children }) => {
+  const ins = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={onClose}>
+        <Pressable onPress={() => {}} style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 24 + ins.bottom, maxHeight: '88%' }}>
+          <View style={{ alignItems: 'center', paddingTop: 10 }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DDD' }} /></View>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: INK, padding: 20, paddingBottom: 8 }}>{title}</Text>
+          <ScrollView>{children}</ScrollView>
+          <Pressable onPress={onClose} style={{ margin: 16, marginBottom: 0, padding: 14, borderRadius: 14, backgroundColor: T.g, alignItems: 'center' }}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Done</Text></Pressable>
+        </Pressable>
       </Pressable>
-    </Pressable>
-  </Modal>
-);
+    </Modal>
+  );
+};
 
 export default function Appearance({ st, update }) {
   const [sheet, setSheet] = useState(null);
   const closeThen = (fn) => { setSheet(null); setTimeout(fn, 350); };
   const wTheme = THEMES[st.widgetTheme] ? st.widgetTheme : 'green';
-  const fxNow = st.yearly ? (st.widgetFx || 'none') : 'none';
+  const fxNow = st.yearly && ['orbit', 'waves'].includes(st.widgetFx) ? st.widgetFx : 'none';
   const fxName = (FX.find((f) => f[0] === fxNow) || FX[0])[1];
 
   const pickApp = (k) => {
@@ -50,7 +54,7 @@ export default function Appearance({ st, update }) {
     applyTheme(k);
   };
   const pickFx = (k) => {
-    if (k !== 'none' && !st.yearly) return closeThen(() => askUpgrade('yearly', 'Animated widget frames'));
+    if (k !== 'none' && !st.yearly) return closeThen(() => askUpgrade('yearly', 'Animated widget frame'));
     update({ widgetFx: k });
   };
 
@@ -101,7 +105,7 @@ export default function Appearance({ st, update }) {
                 {k !== 'none' && !st.yearly && <Crown />}
                 {sel && <Ionicons name="checkmark-circle" size={18} color={T.g} style={{ marginLeft: 'auto' }} />}
               </View>
-              {k === 'none' ? mock : <GlowFrame kind={k} color={GLOW[wTheme]} style={{ borderRadius: 22 }}>{mock}</GlowFrame>}
+              {k === 'none' ? mock : <GlowFrame color={GLOW[wTheme]} kind={k} style={{ borderRadius: 22 }}>{mock}</GlowFrame>}
               <Text style={{ fontSize: 12, color: MUTED, marginTop: 8 }}>{sub}</Text>
             </Pressable>
           );

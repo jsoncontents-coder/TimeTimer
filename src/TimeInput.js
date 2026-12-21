@@ -57,7 +57,7 @@ export default function TimeInput({ label, value, onChange }) {
         <TextInput value={show(digits)} keyboardType="number-pad" maxLength={5} autoCorrect={false}
           onChangeText={(t) => push(t.replace(/\D/g, '').slice(0, 4), ap)}
           onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; }}
-          placeholder={twelve ? 'e.g. 8:30' : 'e.g. 17:45'} placeholderTextColor="#999"
+          placeholder={twelve ? '8:30' : '17:45'} placeholderTextColor="#999"
           style={{ flex: 1, borderWidth: 1, borderColor: bad ? '#D33' : '#DDD', borderRadius: 10, padding: 10, fontSize: 16, color: '#222', backgroundColor: '#fff' }} />
         {twelve && <View style={{ flexDirection: 'row', gap: 6 }}>{chip('am', 'AM')}{chip('pm', 'PM')}</View>}
       </View>

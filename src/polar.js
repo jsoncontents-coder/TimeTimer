@@ -40,6 +40,7 @@ export default function PolarHost({ st, update }) {
     return onSnapshot(
       doc(db, 'plus', uid),
       (s) => {
+        if (s.metadata.fromCache && !s.exists()) return;
         const d = s.exists() ? s.data() : null;
         const on = !!(d && d.active && (!d.until || new Date(d.until).getTime() > Date.now()));
         update({ plusPolar: on, plusPolarYearly: on && d.interval === 'year' });
